@@ -5,12 +5,15 @@
  * Plain Node (no TypeScript) so both astro.config.mjs and .astro frontmatter
  * can import it at build time.
  *
- *   dateModified  = max( git commit date of the page source,
+ *   dateModified  = max( git commit date of the page source and of the shared
+ *                        content it prints (pageContentFiles),
  *                        meta.last_verified of every rule dataset the page renders,
  *                        scheduled changes already reached — a wage order or
  *                        tranche whose effectivity date has come (SCHEDULED) )
- *                   — uncommitted edits to the page source count as "today".
- *   datePublished = date of the commit that added the page source.
+ *                   — uncommitted edits to those files count as "today".
+ *   datePublished = date of the commit that added the page's own source.
+ *
+ * Layouts and other site chrome never move either date (see pageContentFiles).
  *
  * Adding a page that renders rule data? Register it in PAGE_DATA so a yearly
  * JSON refresh bumps its lastmod even when the .astro file is untouched.
@@ -180,30 +183,49 @@ export const PAGE_SOURCE = Object.fromEntries(
   ]),
 );
 
-/** Repo-relative source files that render a page path ("/" or "/slug/"). */
-export function pageSourceFiles(pagePath) {
-  const files = PAGE_SOURCE[pagePath] ?? (pagePath === '/'
+/**
+ * The page's own source — the files whose history IS the page's history: its
+ * route file, or for a shared dynamic route the template plus the copy config.
+ * These alone decide datePublished.
+ */
+export function pageOwnFiles(pagePath) {
+  return PAGE_SOURCE[pagePath] ?? (pagePath === '/'
     ? ['src/pages/index.astro', 'src/lib/pages.ts']
     : [`src/pages/${pagePath.replace(/^\/|\/$/g, '')}.astro`]);
-  const sourceText = files.filter((f) => f.endsWith('.astro') && existsSync(path.join(ROOT, f)))
-    .map((f) => readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
-  const dependencies = [];
-  if (sourceText.includes('/ToolPageLayout.astro') || pagePath === '/calculation-examples/') {
-    dependencies.push('src/layouts/ToolPageLayout.astro', 'src/components/ContentEvidence.astro',
-      'src/lib/pageEvidence.ts', 'src/lib/editorial.ts');
-  }
-  if (sourceText.includes('/InfoPageLayout.astro')) dependencies.push('src/layouts/InfoPageLayout.astro', 'src/lib/editorial.ts');
+}
+
+/**
+ * Shared content a page prints in its main body (a dated source check, a
+ * correction, a results table). Editing one changes what the page says, so it
+ * moves dateModified — never datePublished.
+ *
+ * Site chrome is deliberately NOT listed: the layouts, the maintainer byline
+ * and the sources/review box (ContentEvidence, pageEvidence.ts, editorial.ts)
+ * are on every page. Counting them stamped 69 of 73 URLs "Updated November 9,
+ * 2026" in one deploy and back-dated every datePublished to the day the layout
+ * file was created (2026-08-19, for pages written in October). A sitemap whose
+ * <lastmod> moves in bulk is one Google stops trusting, and a visible "Updated"
+ * date on a page whose content did not change is exactly what its guidance
+ * tells sites not to do.
+ */
+export function pageContentFiles(pagePath) {
+  const files = [];
   if (pagePath === '/corrections/' || pagePath === '/nursing-board-exam-schedule/' || pagePath === '/prc-board-exam-schedule/') {
-    dependencies.push('src/data/editorial/corrections.json');
+    files.push('src/data/editorial/corrections.json');
   }
-  if (pagePath === '/data/') dependencies.push('src/data/prc/pnle-history.json');
-  if (pagePath === '/calculation-examples/') dependencies.push('src/lib/engine/sss.ts', 'src/lib/engine/thirteenthMonth.ts', 'src/lib/engine/labor.ts');
+  if (pagePath === '/data/') files.push('src/data/prc/pnle-history.json');
+  if (pagePath === '/calculation-examples/') files.push('src/lib/engine/sss.ts', 'src/lib/engine/thirteenthMonth.ts', 'src/lib/engine/labor.ts');
   if (pagePath.endsWith('-board-exam-schedule/')) {
-    dependencies.push('src/components/PrcScheduleStatus.astro', 'src/data/prc/next-schedule-status.json',
+    files.push('src/components/PrcScheduleStatus.astro', 'src/data/prc/next-schedule-status.json',
       ...(pagePath === '/prc-board-exam-schedule/' ? [] : ['src/components/PrcSubscribe.astro']),
       ...(pagePath === '/nursing-board-exam-schedule/' ? ['src/data/prc/pnle-history.json'] : []));
   }
-  return [...new Set([...files, ...dependencies])];
+  return files;
+}
+
+/** Repo-relative files whose edits change a page's content ("/" or "/slug/"): its own source, then shared content. */
+export function pageSourceFiles(pagePath) {
+  return [...new Set([...pageOwnFiles(pagePath), ...pageContentFiles(pagePath)])];
 }
 
 /** First source file of a page (kept for callers that want one path). */
@@ -221,8 +243,10 @@ export function pageDates(pagePath) {
   if (dateCache.has(pagePath)) return dateCache.get(pagePath);
   const files = pageSourceFiles(pagePath);
 
-  // Several source files: newest commit wins for "modified", the earliest
-  // addition for "published"; any dirty file counts as edited today.
+  // "modified": the newest commit across the page's own source and the shared
+  // content it prints; any dirty file counts as edited today.
+  // "published": the earliest addition among the page's OWN files only — a
+  // shared file that predates the page says nothing about when the page appeared.
   const dirty = files.some((f) => git(['status', '--porcelain', '--', f]) !== '');
   const lastCommit = files
     .map((f) => git(['log', '-1', '--format=%cs', '--', f]))
@@ -230,7 +254,7 @@ export function pageDates(pagePath) {
     .sort()
     .at(-1) ?? '';
   const addedCommit =
-    files
+    pageOwnFiles(pagePath)
       .map((f) => git(['log', '--diff-filter=A', '--format=%cs', '--', f]).split('\n').filter(Boolean).at(-1) ?? '')
       .filter((d) => ISO_DATE.test(d))
       .sort()

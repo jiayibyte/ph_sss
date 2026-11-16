@@ -32,7 +32,10 @@ export interface ProfessionPage {
   title: string;
   /**
    * Title once every round of the year has been held ({next} / {year} are filled in);
-   * default "<headingName> {next} Schedule & {year} Results". Max 65 chars (build error).
+   * default HELD_TITLE. Max 65 chars (build error). It may name next year only as a
+   * "status": until PRC's calendar is verified in src/data/prc/, the page has no
+   * next-year dates, and a title that advertises a schedule the page cannot show
+   * sends searchers to an answer that is not there.
    */
   titleNextYear?: string;
   h1: string;
@@ -56,13 +59,32 @@ export interface ProfessionPage {
   extraFaqs?: { q: string; a: string }[];
 }
 
+/** Default all-rounds-held title and H1: what the page holds first, next year's part named as a status. */
+export const HELD_TITLE = '{headingName} {year} Results & {next} Schedule Status';
+
+const fillHeld = (template: string, page: ProfessionPage, year: number): string =>
+  template
+    .replaceAll('{headingName}', page.headingName)
+    .replaceAll('{year}', String(year))
+    .replaceAll('{next}', String(year + 1));
+
+/** <title> once every round of `year` has been held. */
+export function heldTitle(page: ProfessionPage, year: number): string {
+  return fillHeld(page.titleNextYear ?? HELD_TITLE, page, year);
+}
+
+/** H1 once every round of `year` has been held (no length limit, so always the full form). */
+export function heldH1(page: ProfessionPage, year: number): string {
+  return fillHeld(HELD_TITLE, page, year);
+}
+
 export const PROFESSION_PAGES: ProfessionPage[] = [
   {
     slug: 'let',
     groupId: 'teachers-let',
     toolKey: 'letSchedule',
     title: 'LET Schedule 2026 – Teachers Board Exam Dates & Results',
-    titleNextYear: 'LET {next} Schedule & {year} Results – Teachers Board Exam',
+    titleNextYear: 'LET {year} Results & {next} Schedule Status – Teachers Board Exam',
     h1: 'LET / BLEPT Schedule 2026 (Teachers Board Exam)',
     examName: 'Licensure Examination for Professional Teachers (LET / BLEPT)',
     shortName: 'LET',
@@ -172,7 +194,7 @@ export const PROFESSION_PAGES: ProfessionPage[] = [
     groupId: 'accountancy',
     toolKey: 'cpaSchedule',
     title: 'CPALE Schedule 2026 – CPA Board Exam Dates & Results',
-    titleNextYear: 'CPALE {next} Schedule & {year} Results – CPA Board Exam',
+    titleNextYear: 'CPALE {year} Results & {next} Schedule Status – CPA Board Exam',
     h1: 'CPA Board Exam (CPALE) Schedule 2026',
     examName: 'Certified Public Accountant Licensure Examination (CPALE)',
     shortName: 'CPALE',
@@ -271,7 +293,7 @@ export const PROFESSION_PAGES: ProfessionPage[] = [
     groupId: 'physicians',
     toolKey: 'physicianSchedule',
     title: 'PLE Schedule 2026 – Physician Board Exam Dates & Results',
-    titleNextYear: 'PLE {next} Schedule & {year} Results – Physician Board Exam',
+    titleNextYear: 'PLE {year} Results & {next} Schedule Status – Physician Board Exam',
     h1: 'Physician Licensure Exam (PLE) Schedule 2026',
     examName: 'Physician Licensure Examination (PLE)',
     shortName: 'PLE',
@@ -521,7 +543,7 @@ export const PROFESSION_PAGES: ProfessionPage[] = [
     groupId: 'medical-technology',
     toolKey: 'medtechSchedule',
     title: 'MTLE Schedule 2026 – MedTech Board Exam Dates & Results',
-    titleNextYear: 'MTLE {next} Schedule & {year} Results – MedTech Board Exam',
+    titleNextYear: 'MTLE {year} Results & {next} Schedule Status – MedTech Board Exam',
     h1: 'MedTech Board Exam (MTLE) Schedule 2026',
     examName: 'Medical Technologist Licensure Examination (MTLE)',
     shortName: 'MTLE',
@@ -569,7 +591,7 @@ export const PROFESSION_PAGES: ProfessionPage[] = [
     exams: ['Registered Electrical Engineers', 'Registered Electrical Engineers (2nd exam)'],
     toolKey: 'electricalSchedule',
     title: 'Electrical Engineering Board Exam Schedule 2026 – REE Dates',
-    titleNextYear: 'Electrical Engineering Board Exam {next} Schedule & {year} Results',
+    titleNextYear: 'Electrical Engineering Board Exam {year} Results & {next} Status',
     h1: 'Electrical Engineering Board Exam Schedule 2026 (REE)',
     examName: 'Registered Electrical Engineer Licensure Examination (REE)',
     shortName: 'REE board exam',
@@ -623,6 +645,7 @@ export const PROFESSION_PAGES: ProfessionPage[] = [
     exams: ['Mechanical Engineers', 'Mechanical Engineers (2nd exam)'],
     toolKey: 'mechanicalSchedule',
     title: 'Mechanical Engineering Board Exam Schedule 2026 – ME Dates',
+    titleNextYear: 'Mechanical Engineering Board Exam {year} Results & {next} Status',
     h1: 'Mechanical Engineering Board Exam Schedule 2026',
     examName: 'Mechanical Engineer Licensure Examination',
     shortName: 'ME board exam',
@@ -717,7 +740,7 @@ export const PROFESSION_PAGES: ProfessionPage[] = [
     exams: ['Electronics Engineers', 'Electronics Engineers (2nd exam)'],
     toolKey: 'electronicsSchedule',
     title: 'ECE Board Exam Schedule 2026 – Electronics Engineer Dates',
-    titleNextYear: 'ECE Board Exam {next} Schedule & {year} Results (Electronics)',
+    titleNextYear: 'ECE Board Exam {year} Results & {next} Schedule Status (Electronics)',
     h1: 'ECE Board Exam Schedule 2026 (Electronics Engineer Licensure Exam)',
     examName: 'Electronics Engineer Licensure Examination (ECE)',
     shortName: 'ECE board exam',
@@ -893,6 +916,7 @@ export const PROFESSION_PAGES: ProfessionPage[] = [
     groupId: 'nutrition-dietetics',
     toolKey: 'nutritionistSchedule',
     title: 'Nutritionist-Dietitian Board Exam Schedule 2026 – Results',
+    titleNextYear: 'Nutritionist-Dietitian Board Exam {year} Results & {next} Status',
     h1: 'Nutritionist-Dietitian Board Exam Schedule 2026 (CBLE)',
     examName: 'Nutritionist-Dietitians Computer-Based Licensure Examination',
     shortName: 'nutritionist-dietitian board exam',
@@ -915,6 +939,7 @@ export const PROFESSION_PAGES: ProfessionPage[] = [
     exams: ['Chemical Engineers', 'Chemical Engineers (2nd exam)'],
     toolKey: 'chemEngSchedule',
     title: 'Chemical Engineer Board Exam Schedule 2026 – Dates & Results',
+    titleNextYear: 'Chemical Engineering Board Exam {year} Results & {next} Status',
     h1: 'Chemical Engineering Board Exam Schedule 2026 (ChELE)',
     examName: 'Chemical Engineers Licensure Examination (ChELE)',
     shortName: 'chemical engineering board exam',
@@ -1004,12 +1029,12 @@ export const PROFESSION_PAGES: ProfessionPage[] = [
     },
     extraFaqs: [
       {
-        q: 'What was the passing rate in the October 2025 veterinarian board exam?',
-        a: '1,108 of 1,433 passed (77.32%). PRC posted the results on October 30, 2025, the day after the October 27–29 computer-based exam, from 12 testing centers; online registration for the new veterinarians started November 27, 2025. Source: <a href="https://www.prc.gov.ph/article/october-2025-veterinarians-computer-based-licensure-examination-results-released" target="_blank" rel="noopener">prc.gov.ph</a>.',
+        q: 'What was the passing rate in the November 2026 veterinarian board exam?',
+        a: '1,083 of 1,503 passed (72.06%). PRC released the results on November 9, 2026, one working day after the November 4–6 computer-based exam, from 13 testing centers; online registration for the new veterinarians starts December 7, 2026. The round before, October 2025, had 1,108 of 1,433 passing (77.32%). Sources: <a href="https://www.prc.gov.ph/article/november-2026-veterinarians-computer-based-licensure-examination-results-released-one-1" target="_blank" rel="noopener">prc.gov.ph (2026)</a>, <a href="https://www.prc.gov.ph/article/october-2025-veterinarians-computer-based-licensure-examination-results-released" target="_blank" rel="noopener">prc.gov.ph (2025)</a>.',
       },
       {
         q: 'Is the veterinarian board exam computer-based?',
-        a: 'Yes. PRC lists the November 4–6, 2026 exam as a computer-based licensure examination (CBLE) in 13 testing centers; the filing deadline was October 5, 2026, and PRC’s target date for results is November 10, 2026 — RA 9268, Sec. 16 gives the Board at most ten days after the exam to report ratings. Veterinarians working overseas had a separate Special Professional Licensure Examination in Hong Kong and Singapore in May 2026, where 1 of 7 passed. Sources: <a href="https://www.prc.gov.ph/2026-schedule-examination" target="_blank" rel="noopener">PRC 2026 schedule</a>, <a href="https://www.prc.gov.ph/article/may-2026-veterinarians-special-professional-licensure-examination-results-released" target="_blank" rel="noopener">SPLE results</a>.',
+        a: 'Yes. PRC lists the November 4–6, 2026 exam as a computer-based licensure examination (CBLE) in 13 testing centers; the filing deadline was October 5, 2026, and PRC released the results on November 9, 2026, one working day after the exam and a day ahead of its November 10 target — RA 9268, Sec. 16 gives the Board at most ten days after the exam to report ratings. Veterinarians working overseas had a separate Special Professional Licensure Examination in Hong Kong and Singapore in May 2026, where 1 of 7 passed. Sources: <a href="https://www.prc.gov.ph/2026-schedule-examination" target="_blank" rel="noopener">PRC 2026 schedule</a>, <a href="https://www.prc.gov.ph/article/november-2026-veterinarians-computer-based-licensure-examination-results-released-one-1" target="_blank" rel="noopener">November 2026 results</a>, <a href="https://www.prc.gov.ph/article/may-2026-veterinarians-special-professional-licensure-examination-results-released" target="_blank" rel="noopener">SPLE results</a>.',
       },
     ],
   },

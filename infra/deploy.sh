@@ -73,7 +73,16 @@ npm run audit
 TS=$(date +%Y%m%d%H%M%S)
 echo "==> Upload to $RELEASES_DIR/$TS"
 ssh "$DEPLOY_HOST" "mkdir -p $RELEASES_DIR/$TS"
-rsync -az --delete dist/ "$DEPLOY_HOST:$RELEASES_DIR/$TS/"
+if command -v rsync >/dev/null 2>&1; then
+  rsync -az --delete dist/ "$DEPLOY_HOST:$RELEASES_DIR/$TS/"
+else
+  # Git for Windows ships ssh and tar but no rsync. The release directory was created
+  # empty just above, so a tar stream leaves exactly what `rsync --delete` would.
+  # --no-same-owner / --no-same-permissions: files land root-owned with the server's
+  # umask (644 / 755) instead of whatever modes the local filesystem reports.
+  echo "    (no rsync on this machine — streaming dist/ through tar over ssh)"
+  tar -C dist -czf - . | ssh "$DEPLOY_HOST" "umask 022 && tar -C $RELEASES_DIR/$TS -xzf - --no-same-owner --no-same-permissions"
+fi
 
 if have_server_rebuild; then
   echo "==> Hand commit ${SHA:0:12} to the server's nightly rebuild"

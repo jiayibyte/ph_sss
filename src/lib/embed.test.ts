@@ -15,7 +15,16 @@ describe('embed snippets', () => {
     expect(pageSlug('/take-home-pay-calculator/')).toBe('take-home-pay-calculator');
     expect(snippet).toContain(`src="${embedUrl('/take-home-pay-calculator/')}"`);
     expect(snippet).toContain('src="https://aytool.com/embed/take-home-pay-calculator/"');
-    expect(snippet).toContain('<a href="https://aytool.com/take-home-pay-calculator/">Take-Home Pay Calculator</a> by AyTool');
+    expect(snippet).toContain('<a href="https://aytool.com/take-home-pay-calculator/" rel="nofollow">Take-Home Pay Calculator</a> by AyTool');
+  });
+
+  it('never hand out a followed link: the one anchor in every snippet is rel="nofollow"', () => {
+    // A widget pasted on many sites must not be a way to collect ranking links (Google link-spam policy).
+    for (const t of ALL_TOOLS) {
+      const anchors = embedSnippet(t.href, t.label).match(/<a\b[^>]*>/g) ?? [];
+      expect(anchors, t.href).toHaveLength(1);
+      expect(anchors[0], t.href).toMatch(/\srel="nofollow"/);
+    }
   });
 
   it('exist only for pages listed in TOOL_PAGES (the widget hub resolves every one)', () => {

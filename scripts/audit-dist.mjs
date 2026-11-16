@@ -36,7 +36,9 @@ function htmlPages(dir = DIST) {
     if (statSync(abs).isDirectory()) {
       out.push(...htmlPages(abs));
     } else if (name.endsWith('.html')) {
-      const rel = path.relative(DIST, abs);
+      // URL-style separators on every OS: on Windows path.relative() returns
+      // "about\index.html", which made every page's expected URL end in "\".
+      const rel = path.relative(DIST, abs).split(path.sep).join('/');
       // index.html is served as the directory URL; any other .html as itself.
       const url = rel === 'index.html' ? '/' : '/' + rel.replace(/index\.html$/, '');
       out.push({ file: rel, url });

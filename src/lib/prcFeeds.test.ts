@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import prcJson from '../data/prc/2026.json';
 import type { PrcRules } from './rules/types';
 import { PRC_FEEDS, PRC_YEARS, feedIcs, feedLinks, feedPath, feedRows, findFeed } from './prcFeeds';
-import { PROFESSION_PAGES } from './prcProfessionPages';
+import { PROFESSION_PAGES, heldH1, heldTitle } from './prcProfessionPages';
 
 const prc = prcJson as unknown as PrcRules;
 
@@ -62,14 +62,24 @@ describe('PRC calendar feeds', () => {
   });
 });
 
-describe('next-year titles on profession pages', () => {
+describe('all-rounds-held titles on profession pages', () => {
   it('fit in 65 characters for every page', () => {
     for (const p of PROFESSION_PAGES) {
-      const t = (p.titleNextYear ?? `${p.headingName} {next} Schedule & {year} Results`)
-        .replaceAll('{year}', '2026')
-        .replaceAll('{next}', '2027');
+      const t = heldTitle(p, 2026);
       expect(t.length, `${p.slug}: ${t}`).toBeLessThanOrEqual(65);
-      expect(t, p.slug).toMatch(/2027/);
+      expect(t, p.slug).not.toMatch(/\{\w+\}/);
+    }
+  });
+
+  it('name next year only as a status, never as a schedule the page does not have', () => {
+    // No src/data/prc/2027.json yet: a title reading "<exam> 2027 Schedule" would promise dates that are not on the page.
+    for (const p of PROFESSION_PAGES) {
+      for (const t of [heldTitle(p, 2026), heldH1(p, 2026)]) {
+        expect(t, p.slug).toMatch(/2026 Results/);
+        expect(t, p.slug).toMatch(/2027 (Schedule )?Status/);
+        expect(t, p.slug).not.toMatch(/2027 Schedule(?! Status)/);
+        expect(t, p.slug).not.toMatch(/2027 (Exam )?Dates/);
+      }
     }
   });
 });

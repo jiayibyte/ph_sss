@@ -1,5 +1,20 @@
 [
   {
+    "date": "2026-11-11",
+    "title": "Corrected three entries in the 2026 PRC exam calendar",
+    "pages": [
+      "/prc-board-exam-schedule/",
+      "/board-exam-results-2026/"
+    ],
+    "before": "The calendar listed the Landscape Architects exam on July 8–10, 2026, the Guidance Counselors exam on August 17–18, 2026 and the Dentists practical phase on May 11–18, 2026.",
+    "after": "Landscape Architects now shows July 14–15, 2026, the dates PRC rescheduled the exam to because of a typhoon, with results scheduled for July 16. Guidance Counselors shows August 17 and 23, 2026, because PRC moved the second day from August 18 during heavy rain. The Dentists practical phase shows May 11–14, 2026, as listed on PRC's schedule page. The CSV, JSON and calendar downloads use the same corrected records.",
+    "sources": [
+      "https://www.prc.gov.ph/2026-schedule-examination",
+      "https://www.prc.gov.ph/article/rescheduling-landscape-architects-licensure-examination",
+      "https://www.prc.gov.ph/article/rescheduling-last-day-august-2026-guidance-counselors-licensure-examination"
+    ]
+  },
+  {
     "date": "2026-11-09",
     "title": "Corrected the PNLE retake explanation and first-timer checklist",
     "pages": [

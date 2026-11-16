@@ -69,8 +69,22 @@ const firstMonth = monthOf(first.first_date);
 const secondMonth = monthOf(second.first_date);
 const today = todayInManila();
 const checkedLabel = fmt(scheduleStatus.checked_on);
-const description = `PNLE ${nextYear} schedule status, filing dates and nursing board exam requirements. Official PRC links, document checklist and ${prcRules.year} dates for reference.`;
-const title = `PNLE ${nextYear} Schedule: Exam Dates, Filing & Requirements`;
+const checkedShort = new Date(scheduleStatus.checked_on + 'T00:00:00').toLocaleDateString('en-PH', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+});
+/* The title, H1 and description say what this page holds: a dated status for next year,
+   the requirements, and the finished year's dates and results. Until PRC's calendar is
+   verified and added to src/data/prc/, there are no PNLE dates for next year to show.
+   "PNLE February 2027 Schedule & Filing Dates" (live from 2026-10-08) and its successor
+   "PNLE 2027 Schedule: Exam Dates, Filing…" both promised searchers an answer the page
+   did not have — the pattern Google's people-first guidance warns about. This page was
+   about 55% of the site's Google impressions, and the first of those titles was on it
+   when the site's Google visibility collapsed on 2026-11-02. */
+const description = `As of ${checkedShort}, PRC has not posted the PNLE ${nextYear} schedule. Our dated source check, the documents to prepare, LERIS steps and the ${prcRules.year} dates and results.`;
+if (description.length > 158) throw new Error(`nursing page description is ${description.length} chars (max 158): ${description}`);
+const title = `PNLE ${nextYear} Schedule Status, Requirements & ${prcRules.year} Results`;
 /* Links from the cluster's strongest page to the exam pages whose rounds are next. */
 const otherExams = upcomingExams(prcRules.exams as PrcExamEntry[], today, 45)
   .filter((u) => u.href && u.href !== '/nursing-board-exam-schedule/')
@@ -103,11 +117,13 @@ const datasetSchema = {
   isPartOf: `${SITE.url}/prc-board-exam-schedule/`,
 };
 
+/* One question per thing a reader can actually learn here. Until 2026-11-10 seven
+   entries ("How many days before the PNLE 2027?", "Is there a February 2027 PNLE?",
+   "Is there a PNLE in May 2027?", "When is the August 2027 PNLE?" …) rephrased the
+   same search query and each answered "unconfirmed": seven promises, no answer.
+   They are now three (the next round, the months, the release date) plus the
+   Tagalog wording of the first. */
 const faqs = [
-  {
-    q: `How many days before the PNLE ${nextYear}?`,
-    a: `An official countdown is not available: we did not locate confirmed ${nextYear} exam dates in the PRC sources reviewed on ${checkedLabel}. A countdown made by adding one year to a ${prcRules.year} date would be a guess. Check PRC for the new schedule before planning around a specific day.`,
-  },
   {
     q: 'When is the next PNLE?',
     a: `Both ${prcRules.year} rounds (${first.dates_display} and ${second.dates_display}) have been held. We did not locate an official ${nextYear} PNLE schedule in our source review on ${checkedLabel}. The February/August dates from ${prcRules.year} are historical reference, not confirmation of the next exam.`,
@@ -141,16 +157,8 @@ const faqs = [
     a: `We did not locate a confirmed release date in the PRC sources reviewed on ${checkedLabel}. PRC posted its ${prcRules.year} calendar on November 17, 2025, but that historical date does not establish when the ${nextYear} calendar will be published. Use the PRC website for the announcement.`,
   },
   {
-    q: `Is there a February ${nextYear} PNLE?`,
-    a: `Unconfirmed in the sources reviewed on ${checkedLabel}. The ${prcRules.year} calendar used February and August, but neither a February exam nor its filing window can be treated as official for ${nextYear} until PRC publishes the relevant schedule.`,
-  },
-  {
-    q: `Is there a PNLE in May ${nextYear}?`,
-    a: `We have not verified an official May ${nextYear} PNLE date. Do not infer a May sitting from the older May/November cycle, or rule it out solely because ${prcRules.year} used February/August. PRC's new calendar determines the actual months.`,
-  },
-  {
-    q: `When is the ${secondMonth} ${nextYear} PNLE?`,
-    a: `We have not verified an official ${secondMonth} ${nextYear} date or filing window. The second ${prcRules.year} round was ${second.dates_display}, with filing from ${fmt(second.application_start)} to ${fmt(second.application_deadline)}. Those dates are reference for ${prcRules.year} only.`,
+    q: `Will the PNLE ${nextYear} be in ${firstMonth} and ${secondMonth}, or May and November?`,
+    a: `Neither is official. The ${prcRules.year} calendar used ${firstMonth} and ${secondMonth} (${first.dates_display} and ${second.dates_display}); from 2019 to 2025 the usual months were May and November. As of ${checkedLabel} PRC had not posted a ${nextYear} calendar, so no ${nextYear} month, exam date or filing window can be treated as confirmed, whichever pattern a post or a review center assumes.`,
   },
   {
     q: 'Is Cabanatuan a PNLE testing center?',
@@ -195,7 +203,7 @@ const faqs = [
   title={title}
   description={description}
   path="/nursing-board-exam-schedule/"
-  h1={`PNLE ${nextYear} Schedule, Filing Dates & Requirements`}
+  h1={`PNLE ${nextYear} Schedule Status, Requirements and ${prcRules.year} Results`}
   faqs={faqs}
   related={['prc', 'letSchedule', 'criminologySchedule', 'physicianSchedule']}
   isApp={false}
@@ -213,9 +221,10 @@ const faqs = [
 >
   <Fragment slot="answer">
     <p>
-      <strong>PNLE {nextYear} exam dates and filing windows are unconfirmed in our last PRC source review.</strong>
-      {' '}Prepare your application documents below, check the official announcement links, or
-      view the completed {prcRules.year} rounds and results.
+      <strong>PRC has not posted the PNLE {nextYear} schedule as of {checkedLabel}.</strong>
+      {' '}No {nextYear} exam date, filing window or testing center is official yet, whichever
+      months a post or a review center assumes. Below: what our source check covered, the
+      documents you can prepare now, and the completed {prcRules.year} rounds and results.
     </p>
     <PrcScheduleStatus name="PNLE" />
     <nav class="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold" aria-label="PNLE quick links">

@@ -12,7 +12,7 @@ import PrcScheduleStatus from '../components/PrcScheduleStatus.astro';
 import scheduleStatus from '../data/prc/next-schedule-status.json';
 import prcRules from '../data/prc/2026.json';
 import { PRC_PROFESSIONS, resolveGroup, scheduleSentence } from '../lib/prcProfessions';
-import { PROFESSION_PAGES, type ProfessionPage } from '../lib/prcProfessionPages';
+import { PROFESSION_PAGES, heldH1, heldTitle, type ProfessionPage } from '../lib/prcProfessionPages';
 import { educationEvents, icsPath, lastExamDate } from '../lib/prcCalendar';
 import type { PrcExamEntry, PrcRules } from '../lib/rules/types';
 import { SITE } from '../../site.config';
@@ -65,7 +65,16 @@ const filingOpen = next?.application_deadline ? next.application_deadline >= tod
    the latest results (GSC 2026-09-20..26: "<profession> board exam 2027" queries at
    positions 1–4 with zero clicks while every title still said 2026). Title,
    description and the answer switch on the build date — the nightly rebuild flips
-   a page the day after its last round starts. */
+   a page the day after its last round starts.
+
+   What they switch TO matters as much. Until PRC's next-year calendar is verified
+   and added to src/data/prc/, this page has no next-year dates, so the title, H1
+   and description name next year only as a dated status ("2027 Schedule Status",
+   "As of Nov 9, 2026, PRC has not posted its 2027 schedule"). The earlier
+   "<exam> 2027 Schedule & 2026 Results" titles advertised a schedule the page
+   could not show. Google's people-first guidance names exactly that pattern
+   ("promise to answer a question that actually has no answer"), and it was live
+   on every held page when the site's Google visibility collapsed on 2026-11-02. */
 const allHeld = !next;
 const latest = rounds.at(-1);
 const passPct = (r: PrcExamEntry): string | null =>
@@ -82,7 +91,6 @@ const latestResults = !latest
     : latest.results_target
       ? `${rounds.length === 1 ? 'Results' : `Results of the ${latest.dates_display} exam`}: PRC's scheduled target ${latest.results_target < today ? 'was' : 'is'} ${fmt(latest.results_target)}.${latest.results_target < today ? ' We have not verified the actual release in our data; check PRC for the announcement.' : ''}`
       : `PRC has not announced the results date for the ${latest.dates_display} exam.`;
-const fillYears = (t: string): string => t.replaceAll('{year}', String(year)).replaceAll('{next}', String(nextYear));
 const monthOf = (d: string): string => new Date(d + 'T00:00:00').toLocaleDateString('en-PH', { month: 'long' });
 
 /* Between the first exam day and PRC's release, searchers ask for the results date
@@ -99,7 +107,7 @@ const resultsTitle = (() => {
   const head = `${page.headingName} ${monthOf(resultsRound.first_date)} ${year} Results`;
   const target = fmtShort(resultsRound.results_target).replace(/, \d{4}$/, '');
   return (
-    [`${head}: ${target} Target & ${nextYear} Dates`, `${head} Date: ${target} (Target)`, `${head} Date`].find(
+    [`${head}: ${target} Target & ${nextYear} Status`, `${head} Date: ${target} (Target)`, `${head} Date`].find(
       (t) => t.length <= 65,
     ) ?? null
   );
@@ -123,11 +131,9 @@ const soonTitle = (() => {
   ];
   return variants.find((t): t is string => t !== null && t.length <= 65) ?? null;
 })();
-const title =
-  resultsTitle ??
-  (allHeld ? fillYears(page.titleNextYear ?? `${page.headingName} {next} Schedule & {year} Results`) : (soonTitle ?? page.title));
-/* The H1 follows the title's year once every round is held (title said 2027, H1 still 2026). */
-const h1 = allHeld ? `${page.headingName} ${nextYear} Schedule & ${year} Results` : page.h1;
+const title = resultsTitle ?? (allHeld ? heldTitle(page, year) : (soonTitle ?? page.title));
+/* The H1 follows the title once every round is held (title said 2027, H1 still 2026). */
+const h1 = allHeld ? heldH1(page, year) : page.h1;
 if (title.length > 65) {
   throw new Error(`${pagePath}: title "${title}" is ${title.length} chars (max 65) — set page.titleNextYear in prcProfessionPages.ts.`);
 }
@@ -178,9 +184,12 @@ const roundsHtml = joinList(
 const targetsHtml = joinList(
   rounds.map((r) => `<strong>${fmt(r.results_target)}</strong> for the ${r.dates_display} exam`),
 );
+/* Next year's part of a description: a dated statement of what PRC has posted, never a
+   promise of dates ("Subscribe to get them in your calendar" read as if they existed). */
+const nextStatus = `As of ${fmtShort(scheduleStatus.checked_on)}, PRC has not posted its ${nextYear} schedule`;
 /* All-held description: longest variant that fits 158 chars. */
 const heldDescription = (() => {
-  const head = `All ${year} ${page.shortName} rounds are done. ${nextYear} dates: not verified in our last PRC source check`;
+  const head = `All ${year} ${page.shortName} rounds are done`;
   const results = !latest
     ? ''
     : latest.results_released && latestPct
@@ -188,11 +197,11 @@ const heldDescription = (() => {
       : !latest.results_released && latest.results_target && latest.results_target >= today
         ? `; results due ${fmtShort(latest.results_target)}`
         : '';
-  const tail = ' Subscribe to get them in your calendar.';
-  for (const d of [`${head}${results}.${tail}`, `${head}.${tail}`, `${head}${results}.`, `${head}.`]) {
+  const tail = ` Passing score and ${year} dates inside.`;
+  for (const d of [`${head}${results}. ${nextStatus}.${tail}`, `${head}${results}. ${nextStatus}.`, `${head}. ${nextStatus}.`]) {
     if (d.length <= 158) return d;
   }
-  return `${head}.`;
+  return `${head}. ${nextStatus}.`;
 })();
 /* Upcoming-round description: the next date, whether filing is still open, and the results target. */
 const nextDescription = (() => {
@@ -219,7 +228,7 @@ const resultsDescription = (() => {
   const target = `PRC's results target is ${fmtShort(resultsRound.results_target)}.`;
   return (
     [
-      `${lead} ${target} ${nextYear} dates: not verified in our last PRC source check.`,
+      `${lead} ${target} ${nextStatus}.`,
       `${lead} ${target} Passing score, past results and a calendar you can subscribe to.`,
       `${lead} ${target}`,
     ].find((d) => d.length <= 158) ?? null
