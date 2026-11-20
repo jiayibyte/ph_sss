@@ -218,10 +218,10 @@ const faqs = [
     <a href={LAW} target="_blank" rel="noopener">RA 10361 (Domestic Workers Act)</a> and its
     <a href={IRR} target="_blank" rel="noopener">implementing rules</a>; the NWPC domestic-worker wage orders linked in
     the table and NWPC’s <a href="https://nwpc.dole.gov.ph/wp-content/uploads/2026/10/Current-Monthly-MW-for-DW-as-of-Oct_6_2026.pdf" target="_blank" rel="noopener">monthly minimum wage table for domestic workers</a>
-    (as of October 6, 2026); <a href={law.sss_table_url} target="_blank" rel="noopener">SSS Circular 2024-007</a> (household
+    (summary as of October 6, 2026, supplemented by regional board pages through {fmt(wages.meta.last_verified)}); <a href={law.sss_table_url} target="_blank" rel="noopener">SSS Circular 2024-007</a> (household
     employers and kasambahay); <a href={law.philhealth_circular_url} target="_blank" rel="noopener">PhilHealth Circular
-    2020-0005</a>; Pag-IBIG Fund Circular No. 460; Labor Code Art. 82 and the DOLE Handbook 2024. Last verified
-    {' '}{fmt(labor.meta.last_verified)}. For the daily minimum wage of other workers see
+    2020-0005</a>; Pag-IBIG Fund Circular No. 460; Labor Code Art. 82 and the DOLE Handbook 2024. Wage orders last verified
+    {' '}{fmt(wages.meta.last_verified)}; RA 10361 rules last verified {fmt(labor.meta.last_verified)}. For the daily minimum wage of other workers see
     {' '}<a href="/minimum-wage-philippines/">Minimum Wage Philippines 2026</a>.
   </p>
 </ToolPageLayout>

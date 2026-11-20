@@ -232,8 +232,8 @@ export const PROFESSION_PAGES: ProfessionPage[] = [
     },
     extraFaqs: [
       {
-        q: 'What was the passing rate in the May 2026 CPALE?',
-        a: '3,004 of 9,745 passed (30.83%). PRC released the results on June 2, 2026, four working days after the May 24–26 exam; eight results were withheld and online registration for the new CPAs opened July 9, 2026. Source: <a href="https://www.prc.gov.ph/article/may-2026-certified-public-accountants-licensure-examination-results-released-four-4-working" target="_blank" rel="noopener">prc.gov.ph</a>.',
+        q: 'What was the passing rate in the October 2026 CPALE?',
+        a: '3,988 of 10,746 passed (37.11%). PRC released the results on November 3, 2026, six working days after the October 24–26 exam, from 18 testing centers; three results were withheld and online registration for the new CPAs starts December 23, 2026. The May 2026 round had 3,004 of 9,745 passing (30.83%), released June 2, 2026. Sources: <a href="https://www.prc.gov.ph/article/october-2026-certified-public-accountants-licensure-examination-results-released-six-6" target="_blank" rel="noopener">prc.gov.ph (October 2026)</a>, <a href="https://www.prc.gov.ph/article/may-2026-certified-public-accountants-licensure-examination-results-released-four-4-working" target="_blank" rel="noopener">prc.gov.ph (May 2026)</a>.',
       },
     ],
   },
@@ -332,8 +332,8 @@ export const PROFESSION_PAGES: ProfessionPage[] = [
     },
     extraFaqs: [
       {
-        q: 'What was the passing rate in the March 2026 PLE?',
-        a: '1,954 of 2,781 passed (70.26%). PRC released the results on April 8, 2026, four working days after the last exam day, from 13 testing centers; online registration for the new physicians opened April 22, 2026. Source: <a href="https://www.prc.gov.ph/article/march-2026-physicians-licensure-examination-results-released-four-4-working-days" target="_blank" rel="noopener">prc.gov.ph</a>.',
+        q: 'What was the passing rate in the October 2026 PLE?',
+        a: '4,165 of 4,447 passed (93.66%). PRC released the results on October 15, 2026, four working days after the last exam day, from 14 testing centers; two results were withheld and online registration for the new physicians starts December 1, 2026. The March 2026 round had 1,954 of 2,781 passing (70.26%), released April 8, 2026. Sources: <a href="https://www.prc.gov.ph/article/october-2026-physicians-licensure-examination-results-released-four-4-working-days" target="_blank" rel="noopener">prc.gov.ph (October 2026)</a>, <a href="https://www.prc.gov.ph/article/march-2026-physicians-licensure-examination-results-released-four-4-working-days" target="_blank" rel="noopener">prc.gov.ph (March 2026)</a>.',
       },
       {
         q: 'How often is the PLE given?',
@@ -383,8 +383,8 @@ export const PROFESSION_PAGES: ProfessionPage[] = [
     },
     extraFaqs: [
       {
-        q: 'What was the passing rate in the April 2026 pharmacy board exam?',
-        a: '1,085 of 1,895 passed (57.26%). PRC released the results on April 22, 2026, three working days after the April 18–19 exam, from 13 testing centers; online registration for the new pharmacists opened May 25, 2026. Source: <a href="https://www.prc.gov.ph/article/april-2026-pharmacists-licensure-examination-results-released-three-3-working-days" target="_blank" rel="noopener">prc.gov.ph</a>.',
+        q: 'What was the passing rate in the October 2026 pharmacy board exam?',
+        a: '3,830 of 4,944 passed (77.47%). PRC released the results on October 21, 2026, three working days after the October 15–16 exam, from 15 testing centers; ten results were withheld and online registration for the new pharmacists starts November 24, 2026. The April 2026 round had 1,085 of 1,895 passing (57.26%), released April 22, 2026. Sources: <a href="https://www.prc.gov.ph/article/october-2026-pharmacists-licensure-examination-results-released-three-3-working-days" target="_blank" rel="noopener">prc.gov.ph (October 2026)</a>, <a href="https://www.prc.gov.ph/article/april-2026-pharmacists-licensure-examination-results-released-three-3-working-days" target="_blank" rel="noopener">prc.gov.ph (April 2026)</a>.',
       },
     ],
   },
@@ -430,8 +430,8 @@ export const PROFESSION_PAGES: ProfessionPage[] = [
     },
     extraFaqs: [
       {
-        q: 'What was the passing rate in the April 2026 midwifery board exam?',
-        a: '901 of 2,124 passed (42.42%). PRC released the results on April 20, 2026, three working days after the April 14–15 exam, from 16 testing centers; online registration for the new midwives opened May 18, 2026. Source: <a href="https://www.prc.gov.ph/article/april-2026-midwives-licensure-examination-results-released-three-3-working-days" target="_blank" rel="noopener">prc.gov.ph</a>.',
+        q: 'What was the passing rate in the November 2026 midwifery board exam?',
+        a: '1,343 of 2,632 passed (51.03%). PRC released the results on November 11, 2026, three working days after the November 7–8 exam, from 18 testing centers; online registration for the new midwives starts December 18, 2026. The April 2026 round had 901 of 2,124 passing (42.42%), released April 20, 2026. Sources: <a href="https://www.prc.gov.ph/article/november-2026-midwives-licensure-examination-results-released-three-3-working-days" target="_blank" rel="noopener">prc.gov.ph (November 2026)</a>, <a href="https://www.prc.gov.ph/article/april-2026-midwives-licensure-examination-results-released-three-3-working-days" target="_blank" rel="noopener">prc.gov.ph (April 2026)</a>.',
       },
     ],
   },
@@ -777,8 +777,8 @@ export const PROFESSION_PAGES: ProfessionPage[] = [
     },
     extraFaqs: [
       {
-        q: 'What was the passing rate in the March 2026 ECE board exam?',
-        a: 'ECE: 1,692 of 2,746 passed (61.62%). ECT: 1,907 of 2,440 passed (78.16%). PRC released the results on March 24, 2026 from 15 testing centers; online registration opened April 24, 2026. Source: <a href="https://www.prc.gov.ph/article/march-2026-electronics-engineers-and-electronics-technicians-licensure-examinations-results" target="_blank" rel="noopener">prc.gov.ph</a>.',
+        q: 'What was the passing rate in the October 2026 ECE board exam?',
+        a: 'ECE: 1,106 of 2,337 passed (47.33%). ECT: 1,804 of 2,057 passed (87.70%). PRC released the results on October 23, 2026, four working days after the exams, from 15 testing centers; online registration opened November 13, 2026. In March 2026, ECE had 1,692 of 2,746 passing (61.62%) and ECT had 1,907 of 2,440 (78.16%). Sources: <a href="https://www.prc.gov.ph/article/october-2026-electronics-engineers-and-electronics-technicians-licensure-examinations-0" target="_blank" rel="noopener">prc.gov.ph (October 2026)</a>, <a href="https://www.prc.gov.ph/article/march-2026-electronics-engineers-and-electronics-technicians-licensure-examinations-results" target="_blank" rel="noopener">prc.gov.ph (March 2026)</a>.',
       },
     ],
   },
@@ -929,8 +929,8 @@ export const PROFESSION_PAGES: ProfessionPage[] = [
     requirements: { items: ['be a Filipino citizen, or a citizen of a country that grants reciprocity to Filipino nutritionist-dietitians', 'be of good moral character', 'hold a bachelor’s degree in nutrition and dietetics or its equivalent, recognized or accredited by CHED and conferred by a government-authorized school here or abroad', 'not have been convicted of an offense involving moral turpitude'], cite: { label: 'RA 10862, Sec. 15', url: 'https://lawphil.net/statutes/repacts/ra2016/ra_10862_2016.html' } },
     retake: { text: 'RA 10862 sets no limit on attempts, no waiting period and no refresher course for repeaters; the only special rule is the two-year window for the conditional (removal) retake. The refresher course in Sec. 30 applies only to licensed RNDs returning after five years of not practising.', cite: { label: 'RA 10862, Secs. 17 and 30', url: 'https://lawphil.net/statutes/repacts/ra2016/ra_10862_2016.html' } },
     extraFaqs: [
-      { q: 'What was the passing rate in the November 2025 nutritionist-dietitian board exam?', a: '945 of 1,361 passed (69.43%). PRC released the results on November 11, 2025, after the November 6–7 computer-based exam; online registration for the new RNDs started December 10, 2025. Source: <a href="https://www.prc.gov.ph/article/november-2025-nutritionist-dietitians-computer-based-licensure-examination-results-released" target="_blank" rel="noopener">prc.gov.ph</a>.' },
-      { q: 'How often is the nutritionist-dietitian board exam given?', a: 'Once in 2026: November 12–13, as a computer-based licensure examination (CBLE) in 13 testing centers. The filing period is August 14 to October 13, 2026, and PRC targets releasing the results on November 17, 2026. RA 10862, Sec. 14 leaves the dates and places to PRC’s yearly master schedule. Source: <a href="https://www.prc.gov.ph/sites/default/files/2025-2113%20Schedule%20of%20Licensure%20Examinations%20for%20the%20Year%202026.pdf" target="_blank" rel="noopener">PRC Resolution No. 2113, s. 2025</a>.' },
+      { q: 'What was the passing rate in the November 2026 nutritionist-dietitian board exam?', a: '1,240 of 1,477 passed (83.95%). PRC released the results on November 19, 2026, one working day after the last exam day, from 14 testing centers; online registration for the new RNDs starts December 10, 2026. In November 2025, 945 of 1,361 passed (69.43%). Sources: <a href="https://www.prc.gov.ph/article/november-2026-nutritionists-dietitians-computer-based-licensure-examination-results" target="_blank" rel="noopener">prc.gov.ph (2026)</a>, <a href="https://www.prc.gov.ph/article/november-2025-nutritionist-dietitians-computer-based-licensure-examination-results-released" target="_blank" rel="noopener">prc.gov.ph (2025)</a>.' },
+      { q: 'How often is the nutritionist-dietitian board exam given?', a: 'Once in 2026: November 12–13, as a computer-based licensure examination (CBLE) across 14 testing centers. The filing period ran August 14 to October 13, 2026, and PRC released the results on November 19, 2026. RA 10862, Sec. 14 leaves the dates and places to PRC’s yearly master schedule. Sources: <a href="https://www.prc.gov.ph/sites/default/files/2025-2113%20Schedule%20of%20Licensure%20Examinations%20for%20the%20Year%202026.pdf" target="_blank" rel="noopener">PRC Resolution No. 2113, s. 2025</a>, <a href="https://www.prc.gov.ph/article/november-2026-nutritionists-dietitians-computer-based-licensure-examination-results" target="_blank" rel="noopener">November 2026 results</a>.' },
     ],
   },
   {
@@ -977,12 +977,12 @@ export const PROFESSION_PAGES: ProfessionPage[] = [
     },
     extraFaqs: [
       {
-        q: 'What was the passing rate in the May 2026 chemical engineering board exam?',
-        a: '565 of 728 passed (77.61%). PRC released the results on May 25, 2026, one working day after the May 20–22 computer-based exam, from 13 testing centers; online registration for the new chemical engineers starts July 1, 2026. Source: <a href="https://www.prc.gov.ph/article/may-2026-chemical-engineers-computer-based-licensure-examination-results-released-one-1" target="_blank" rel="noopener">prc.gov.ph</a>.',
+        q: 'What was the passing rate in the November 2026 chemical engineering board exam?',
+        a: '814 of 955 passed (85.24%). PRC released the results on November 19, 2026, one working day after the November 14–16 computer-based exam, from 13 testing centers; online registration for the new chemical engineers starts December 21, 2026. The May 2026 round had 565 of 728 passing (77.61%), released May 25, 2026. Sources: <a href="https://www.prc.gov.ph/article/november-2026-chemical-engineers-computer-based-licensure-examination-results-released-one" target="_blank" rel="noopener">prc.gov.ph (November 2026)</a>, <a href="https://www.prc.gov.ph/article/may-2026-chemical-engineers-computer-based-licensure-examination-results-released-one-1" target="_blank" rel="noopener">prc.gov.ph (May 2026)</a>.',
       },
       {
         q: 'How many times a year is the chemical engineering board exam given?',
-        a: 'Twice. RA 9297, Sec. 14 requires the exam to be given twice each calendar year; for 2026 PRC set May 20–22 and November 14–16, both computer-based. The filing deadline for the November exam is October 15, 2026, and PRC’s target date for those results is November 18, 2026. Sources: <a href="https://lawphil.net/statutes/repacts/ra2004/ra_9297_2004.html" target="_blank" rel="noopener">RA 9297</a>, <a href="https://www.prc.gov.ph/2026-schedule-examination" target="_blank" rel="noopener">PRC 2026 schedule</a>.',
+        a: 'Twice. RA 9297, Sec. 14 requires the exam to be given twice each calendar year; for 2026 PRC set May 20–22 and November 14–16, both computer-based. The filing deadline for the November exam was October 15, 2026, and PRC released the results on November 19, 2026. Sources: <a href="https://lawphil.net/statutes/repacts/ra2004/ra_9297_2004.html" target="_blank" rel="noopener">RA 9297</a>, <a href="https://www.prc.gov.ph/2026-schedule-examination" target="_blank" rel="noopener">PRC 2026 schedule</a>.',
       },
     ],
   },

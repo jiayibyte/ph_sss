@@ -184,4 +184,27 @@ describe('kasambahay rows by date', () => {
     expect(after.coverage).toMatch(/Negros Oriental/);
     expect(after.url).toMatch(/ROVII-DW-06/);
   });
+
+  it('Region IV-A (IVA-23 / RB-IVA-DW-06), Region VI (VI-30 / RBVI-DW-08) and Region XII (XII-26 / XII-DW-06 on Nov 22)', () => {
+    const viewBefore = wagesAsOf(wages, '2026-11-21');
+    const viewAfter = wagesAsOf(wages, '2026-11-22');
+    const r4a = viewBefore.regions.find((x) => x.id === 'r4a')!;
+    expect(r4a.wage_order).toBe('IVA-23');
+    expect(r4a.tiers.map((t) => t.rate)).toEqual([645, 590, 550, 550, 550]);
+    const r6 = viewBefore.regions.find((x) => x.id === 'r6')!;
+    expect(r6.wage_order).toBe('VI-30');
+    expect(r6.tiers.map((t) => t.rate)).toEqual([590, 565, 565]);
+    const r12Before = viewBefore.regions.find((x) => x.id === 'r12')!;
+    const r12After = viewAfter.regions.find((x) => x.id === 'r12')!;
+    expect([r12Before.wage_order, r12Before.tiers[0]!.rate, r12Before.tiers[1]!.rate]).toEqual(['RB XII-25', 460, 443]);
+    expect([r12After.wage_order, r12After.tiers[0]!.rate, r12After.tiers[1]!.rate]).toEqual(['XII-26', 476, 459]);
+    expect(r12After.upcoming).toBeUndefined();
+
+    const kBefore = kasambahayAsOf(wages, '2026-11-21');
+    const kAfter = kasambahayAsOf(wages, '2026-11-22');
+    expect(kBefore.find((k) => k.region === 'Region IV-A')!.monthly).toBe(7500);
+    expect(kBefore.find((k) => k.region === 'Region VI')!.monthly).toBe(7000);
+    expect(kBefore.find((k) => k.region === 'Region XII')!.monthly).toBe(6000);
+    expect(kAfter.find((k) => k.region === 'Region XII')!).toMatchObject({ monthly: 6450, wage_order: 'XII-DW-06', effectivity: '2026-11-22' });
+  });
 });

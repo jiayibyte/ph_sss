@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import rulesJson from '../data/sss/2026.json';
 import type { SssRules } from '../lib/rules/types';
 import { findSssRow } from '../lib/engine/sss';
@@ -27,7 +27,10 @@ export default function SssSalaryLoanCalculator() {
   const [basis, setBasis] = useState<Basis>('salary');
   const [amountRaw, setAmountRaw] = useState('');
   const [requestedRaw, setRequestedRaw] = useState('');
-  const [loanDate, setLoanDate] = useState(todayIso());
+  const [loanDate, setLoanDate] = useState('');
+  useEffect(() => {
+    setLoanDate((prev) => prev || todayIso());
+  }, []);
   const [condoned, setCondoned] = useState(false);
   const [amount, amountError] = useAmount(amountRaw, basis === 'salary' ? 'Monthly salary' : 'Average MSC');
   const [requested, requestedError] = useAmount(requestedRaw, 'Amount applied for');

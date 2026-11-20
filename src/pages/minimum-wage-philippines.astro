@@ -115,7 +115,7 @@ const datasetSchema = {
   '@context': 'https://schema.org',
   '@type': 'Dataset',
   name: 'Philippine Regional Daily Minimum Wage Rates 2026',
-  description: `Current daily minimum wage by region and sector under the latest Regional Tripartite Wages and Productivity Board wage orders, as summarised by NWPC on ${meta.rule_version.match(/September \d+, 2026/)?.[0] ?? '2026'}.`,
+  description: `Current daily minimum wage by region and sector under the latest Regional Tripartite Wages and Productivity Board wage orders, as summarised by NWPC on ${meta.rule_version.match(/[A-Z][a-z]+ \d+, 2026/)?.[0] ?? '2026'}.`,
   url: `${SITE.url}/minimum-wage-philippines/`,
   creator: { '@type': 'Organization', name: 'National Wages and Productivity Commission (source data)' },
   isBasedOn: meta.official_source_url,
@@ -162,7 +162,7 @@ const faqs = [
       return u && !u.tranche && u.effectivity
         ? `, rising to ${peso(u.rates[0]!.rate)} and ${peso(u.rates[1]!.rate)} on ${fmt(u.effectivity)} under Wage Order ${u.wage_order} (published ${fmt(u.date_published)})`
         : '';
-    })()}. Davao (Region XI, ${byId('r11').wage_order}): ${peso(byId('r11').tiers[0]!.rate)} non-agriculture and ${peso(byId('r11').tiers[1]!.rate)} agriculture since the September 1, 2026 tranche. CALABARZON (Region IV-A, ${byId('r4a').wage_order}): ${peso(byId('r4a').tiers[0]!.rate)} in the extended metropolitan area and component cities, ${peso(byId('r4a').tiers[1]!.rate)} in first-class municipalities, ${peso(byId('r4a').tiers[2]!.rate)} in second- to fifth-class municipalities, and ${peso(byId('r4a').tiers[5]!.rate)} for retail and service establishments with 10 or fewer workers.`,
+    })()}. Davao (Region XI, ${byId('r11').wage_order}): ${peso(byId('r11').tiers[0]!.rate)} non-agriculture and ${peso(byId('r11').tiers[1]!.rate)} agriculture since the September 1, 2026 tranche. CALABARZON (Region IV-A, ${byId('r4a').wage_order}, since ${fmt(byId('r4a').effectivity)}): ${peso(byId('r4a').tiers[0]!.rate)} in the extended metropolitan area, component cities and Rosario (Cavite), ${peso(byId('r4a').tiers[1]!.rate)} in other first-class municipalities, and ${peso(byId('r4a').tiers[2]!.rate)} in second- to fifth-class municipalities as well as for agriculture and retail/service establishments with 10 or fewer workers.`,
   },
   { q: 'Which region has the lowest minimum wage?', a: lowestAnswer },
   /* Bing, Oct 2026: "755 minimum wage does that include tax philippines" at position ~8. */
@@ -176,7 +176,7 @@ const faqs = [
   },
   {
     q: 'What is the minimum wage for kasambahay (domestic workers)?',
-    a: `Kasambahay have separate monthly minimum wages under RA 10361, set by each regional board: ${peso(kasOf('NCR').monthly)} a month in NCR (Wage Order ${kasOf('NCR').wage_order}, since ${fmt(kasOf('NCR').effectivity)}), ${peso(kasOf('Region IV-B').monthly)} in MIMAROPA, ${peso(kasOf('Region VII').monthly)} in Central Visayas${(() => { const u = kasOf('Region VII'); return 'upcoming' in u && u.upcoming ? ` (${peso(u.upcoming.monthly)} from ${fmt(u.upcoming.effectivity)} under ${u.upcoming.wage_order})` : ''; })()}, and between ${peso(kasOf('BARMM').monthly)} (BARMM) and ${peso(kasOf('Region IV-A').monthly)} (CALABARZON) elsewhere — see the table on this page.`,
+    a: `Kasambahay have separate monthly minimum wages under RA 10361, set by each regional board: ${peso(kasOf('NCR').monthly)} a month in NCR (Wage Order ${kasOf('NCR').wage_order}, since ${fmt(kasOf('NCR').effectivity)}), ${peso(kasOf('Region IV-A').monthly)} in CALABARZON and Central Visayas, ${peso(kasOf('Region IV-B').monthly)} in MIMAROPA and Western Visayas, and between ${peso(kasOf('BARMM').monthly)} (BARMM) and ${peso(kasOf('Region I').monthly)} (Ilocos) elsewhere — see the table on this page.`,
   },
   {
     q: 'What is the penalty for paying below the minimum wage?',
@@ -385,7 +385,7 @@ if (title.length > 65) throw new Error(`minimum wage title is ${title.length} ch
         {r.upcoming!.effectivity ? ` from ${fmt(r.upcoming!.effectivity)}.` : ` — expected ${r.upcoming!.expected}, date not yet published.`}
       </li>
     ))}
-    <li><strong>Formal wage reviews open, no new order yet (as of September 29, 2026):</strong> Central Luzon (hearings October 5 – November 11, 2026), CALABARZON, Western Visayas, SOCCSKSARGEN, Cordillera, Ilocos and Northern Mindanao. New orders normally take effect 15 days after publication.</li>
+    <li><strong>Other regional boards in the 2026 review cycle (as of November 20, 2026):</strong> Central Luzon (hearings held October–November 2026), Cagayan Valley, Cordillera, Ilocos and Northern Mindanao have not yet published new wage orders. CALABARZON (IVA-23, October 26), Western Visayas (VI-30, November 20) and SOCCSKSARGEN (XII-26, November 22) have since issued their new orders. New orders normally take effect 15 days after publication.</li>
   </ul>
 
   <h2>Daily to Monthly: The DOLE Factors</h2>
@@ -418,7 +418,7 @@ if (title.length > 65) throw new Error(`minimum wage title is ${title.length} ch
   <h2>Kasambahay Monthly Minimum Wage</h2>
   <p>
     Domestic workers are covered by RA 10361 and get a <strong>monthly</strong> minimum set by separate regional wage
-    orders (NWPC table, September 2026). The <a href="/kasambahay-minimum-wage/">kasambahay page</a> adds take-home pay,
+    orders (NWPC regional boards, verified {fmt(meta.last_verified)}). The <a href="/kasambahay-minimum-wage/">kasambahay page</a> adds take-home pay,
     the SSS, PhilHealth and Pag-IBIG split and the RA 10361 benefits:
   </p>
   <div class="table-scroll">

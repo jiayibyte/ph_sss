@@ -1,18 +1,21 @@
 {
  "meta": {
-  "rule_version": "NWPC Summary of Current Regional Daily Minimum Wage Rates (September 2, 2026) and Latest Wage Order Matrix (as of September 28, 2026)",
+  "rule_version": "NWPC Summary of Current Regional Daily Minimum Wage Rates (November 6, 2026) and regional RTWPB wage orders (through November 20, 2026)",
   "effective_from": "2026-09-22",
   "effective_to": null,
-  "last_verified": "2026-10-08",
+  "last_verified": "2026-11-20",
   "official_source_url": "https://nwpc.dole.gov.ph/stats/summary-of-current-regional-daily-minimum-wage-rates/",
   "official_source_label": "NWPC — Summary of Current Regional Daily Minimum Wage Rates (nwpc.dole.gov.ph)",
   "sources": {
-   "summary_pdf": "https://nwpc.dole.gov.ph/wp-content/uploads/2026/09/Summary-of-Current-Regl-MWRs-Non-Agri-and-Agri-by-Region-Sep_2026-1.pdf",
+   "summary_pdf": "https://nwpc.dole.gov.ph/wp-content/uploads/2026/11/4-Summary-of-Current-Regl-MWRs-Non-Agri-and-Agri-by-Region-November-6_2026.pdf",
    "matrix_pdf": "https://nwpc.dole.gov.ph/wp-content/uploads/2026/09/Latest-Wage-Orders-Matrix-2026-2027-As-of-28-September-2026_updated.pdf",
    "handbook_2024": "https://nwpc.dole.gov.ph/wp-content/uploads/2024/11/Workers-Statutory-Monetary-Benefits-Handbook-2024-Edition.pdf",
    "kasambahay_pdf": "https://nwpc.dole.gov.ph/wp-content/uploads/2026/09/Current-Monthly-MW-for-DW-as-of-September_2026.pdf",
-  "rovii27_page": "https://nwpc.dole.gov.ph/region-vii/ (ROVII-27 and ROVII-DW-06: issued 14 September 2026, published 28 September 2026 in The Freeman, effective 14 October 2026; checked 2026-09-29)",
-  "kasambahay_pdf_oct6": "https://nwpc.dole.gov.ph/wp-content/uploads/2026/10/Current-Monthly-MW-for-DW-as-of-Oct_6_2026.pdf (NWPC, as of October 6, 2026; it prints the Region VII order as ROVII-DW-07 — the signed order and the 28 September matrix say ROVII-DW-06)"
+   "rovii27_page": "https://nwpc.dole.gov.ph/region-vii/ (ROVII-27 and ROVII-DW-06: issued 14 September 2026, published 28 September 2026 in The Freeman, effective 14 October 2026; checked 2026-09-29)",
+   "kasambahay_pdf_oct6": "https://nwpc.dole.gov.ph/wp-content/uploads/2026/10/Current-Monthly-MW-for-DW-as-of-Oct_6_2026.pdf (NWPC, as of October 6, 2026; it prints the Region VII order as ROVII-DW-07 — the signed order and the 28 September matrix say ROVII-DW-06)",
+   "riva23_page": "https://nwpc.dole.gov.ph/region-iva/ (IVA-23 issued 25 September 2026 and RB-IVA-DW-06 issued 22 September 2026; both published 10 October 2026 in The Philippine Star, effective 26 October 2026; checked 2026-11-20)",
+   "rvi30_page": "https://nwpc.dole.gov.ph/region-vi/ (VI-30 and RBVI-DW-08: issued 21 October 2026, published 4 November 2026 in The Daily Guardian, effective 20 November 2026; checked 2026-11-20)",
+   "rxii26_page": "https://nwpc.dole.gov.ph/region-xii/ (XII-26 and XII-DW-06: issued 7 October 2026, published 6 November 2026 in The Mindanao Cross, effective 22 November 2026; checked 2026-11-20)"
   }
  },
  "ncr": {
@@ -209,45 +212,39 @@
   {
    "id": "r4a",
    "name": "Region IV-A – CALABARZON",
-   "wage_order": "IVA-22",
-   "date_issued": "2025-09-03",
-   "date_published": "2025-09-19",
-   "effectivity": "2025-10-05",
-   "second_tranche_effectivity": "2026-04-01",
+   "wage_order": "IVA-23",
+   "date_issued": "2026-09-25",
+   "date_published": "2026-10-10",
+   "effectivity": "2026-10-26",
    "tiers": [
     {
      "label": "Non-agriculture",
-     "rate": 600,
+     "rate": 645,
      "group": "Extended metropolitan area, component cities, Rosario (Cavite)"
     },
     {
      "label": "Non-agriculture",
-     "rate": 550,
-     "group": "First-class municipalities (incl. those reclassified under DOF DO 074-2024)"
+     "rate": 590,
+     "group": "First-class municipalities (other than Rosario, Cavite)"
     },
     {
      "label": "Non-agriculture",
-     "rate": 525,
+     "rate": 550,
      "group": "Second- to fifth-class municipalities"
     },
     {
      "label": "Agriculture",
-     "rate": 525,
-     "group": "Extended metropolitan area, component cities, first-class municipalities"
-    },
-    {
-     "label": "Agriculture",
-     "rate": 508,
-     "group": "Second- to fifth-class municipalities"
+     "rate": 550,
+     "group": "All areas"
     },
     {
      "label": "Retail/service with not more than 10 workers",
-     "rate": 508,
+     "rate": 550,
      "group": "All areas"
     }
    ],
-   "notes": "Rates shown are after the tranche of April 1, 2026. RTWPB IV-A held public hearings in August–September 2026 on new petitions.",
-   "wage_order_url": "https://nwpc.dole.gov.ph/wp-content/uploads/2025/09/Wage-Order-No.-IVA-22_compressed.pdf",
+   "notes": "Wage Order No. IVA (CALABARZON)-23 took effect October 26, 2026 (published October 10 in The Philippine Star), unifying agriculture and retail/service ≤10 workers at ₱550 across the region.",
+   "wage_order_url": "https://nwpc.dole.gov.ph/wp-content/uploads/2026/10/Wage-Order-No.-IVA-CALABARZON-23.pdf",
    "rtwpb_url": "https://nwpc.dole.gov.ph/region-iva/"
   },
   {
@@ -296,27 +293,27 @@
   {
    "id": "r6",
    "name": "Region VI – Western Visayas",
-   "wage_order": "RBVI-29",
-   "date_issued": "2025-10-23",
-   "date_published": "2025-11-03",
-   "effectivity": "2025-11-19",
+   "wage_order": "VI-30",
+   "date_issued": "2026-10-21",
+   "date_published": "2026-11-04",
+   "effectivity": "2026-11-20",
    "tiers": [
     {
      "label": "Non-agriculture (industrial/commercial), more than 10 workers",
-     "rate": 550
+     "rate": 590
     },
     {
      "label": "Non-agriculture, 10 workers or less",
-     "rate": 525
+     "rate": 565
     },
     {
      "label": "Agriculture",
-     "rate": 520
+     "rate": 565
     }
    ],
-   "notes": "Workers' petitions for a ₱250 increase plus COLA are under review (stakeholders' dialogue July 21, 2026).",
+   "notes": "Wage Order No. VI (Western Visayas)-30 took effect November 20, 2026 (published November 4 in The Daily Guardian) and continues to cover Negros Occidental and Bacolod City.",
    "coverage": "Aklan, Antique, Capiz, Guimaras, Iloilo and Negros Occidental, including Iloilo City and Bacolod City.",
-   "wage_order_url": "https://nwpc.dole.gov.ph/wp-content/uploads/2025/11/Wage-Order-No.-RBVI-29.pdf",
+   "wage_order_url": "https://nwpc.dole.gov.ph/wp-content/uploads/2026/11/WAGE-ORDER-NO.-VI-WESTERN-VISAYAS-30.pdf",
    "rtwpb_url": "https://nwpc.dole.gov.ph/region-vi/"
   },
   {
@@ -326,7 +323,7 @@
    "date_issued": null,
    "effectivity": null,
    "tiers": [],
-   "notes": "No NIR wage order yet — the regional board was only constituted in July 2026. Negros Occidental (incl. Bacolod) follows Region VI (RBVI-29); Negros Oriental and Siquijor follow Region VII Class B (₱500).",
+   "notes": "No NIR wage order yet — the regional board was only constituted in July 2026. Negros Occidental (incl. Bacolod) follows Region VI (VI-30, effective November 20, 2026); Negros Oriental and Siquijor follow Region VII Class B (ROVII-27, ₱542).",
    "wage_order_url": "https://nwpc.dole.gov.ph/region-nir/",
    "rtwpb_url": "https://nwpc.dole.gov.ph/region-nir/"
   },
@@ -478,7 +475,24 @@
      "rate": 443
     }
    ],
-   "notes": "Sectoral consultations for the next order concluded in September 2026; public hearings to follow.",
+   "notes": "Wage Order XII-26 grants a ₱41 total increase in two tranches: +₱16 on November 22, 2026 (₱476/₱459) and +₱25 on January 1, 2027 (₱501/₱484).",
+   "upcoming": {
+    "wage_order": "XII-26",
+    "date_issued": "2026-10-07",
+    "date_published": "2026-11-06",
+    "effectivity": "2026-11-22",
+    "rates": [
+     {
+      "label": "Non-agriculture; retail/service",
+      "rate": 476
+     },
+     {
+      "label": "Agriculture",
+      "rate": 459
+     }
+    ],
+    "wage_order_url": "https://nwpc.dole.gov.ph/wp-content/uploads/2026/11/WAGE-ORDER-NO.-XII-SOCCSKSARGEN-26.pdf"
+   },
    "wage_order_url": "https://nwpc.dole.gov.ph/wp-content/uploads/2025/10/Wage-Order-No.-RBXII-25.pdf",
    "rtwpb_url": "https://nwpc.dole.gov.ph/region-xii/"
   },
@@ -598,10 +612,10 @@
   },
   {
    "region": "Region IV-A",
-   "monthly": 6750,
-   "wage_order": "RB-IVA-DW-05",
-   "effectivity": "2025-03-07",
-   "url": "https://nwpc.dole.gov.ph/wp-content/uploads/2025/02/Wage-Order-No.-RB-IVA-DW-05.pdf"
+   "monthly": 7500,
+   "wage_order": "RB-IVA-DW-06",
+   "effectivity": "2026-10-26",
+   "url": "https://nwpc.dole.gov.ph/wp-content/uploads/2026/10/Wage-Order-No.-RB-IVA-CALABARZON-DW-06.pdf"
   },
   {
    "region": "Region IV-B",
@@ -619,10 +633,10 @@
   },
   {
    "region": "Region VI",
-   "monthly": 6500,
-   "wage_order": "RBVI-DW-07",
-   "effectivity": "2025-11-19",
-   "url": "https://nwpc.dole.gov.ph/wp-content/uploads/2025/11/Wage-Order-No.-RBVI-DW-07.pdf",
+   "monthly": 7000,
+   "wage_order": "RBVI-DW-08",
+   "effectivity": "2026-11-20",
+   "url": "https://nwpc.dole.gov.ph/wp-content/uploads/2026/11/WAGE-ORDER-NO.-RBVI-WESTERN-VISAYAS-DW-08.pdf",
    "coverage": "Includes Negros Occidental and Bacolod"
   },
   {
@@ -674,7 +688,13 @@
    "monthly": 6000,
    "wage_order": "RB XII-DW-05",
    "effectivity": "2025-11-02",
-   "url": "https://nwpc.dole.gov.ph/wp-content/uploads/2025/10/Wage-Order-No.-RB-XII-DW-05.pdf"
+   "url": "https://nwpc.dole.gov.ph/wp-content/uploads/2025/10/Wage-Order-No.-RB-XII-DW-05.pdf",
+   "upcoming": {
+    "monthly": 6450,
+    "wage_order": "XII-DW-06",
+    "effectivity": "2026-11-22",
+    "url": "https://nwpc.dole.gov.ph/wp-content/uploads/2026/11/WAGE-ORDER-NO.-XII-SOCCSKSARGEN-DW-06.pdf"
+   }
   },
   {
    "region": "Region XIII",
