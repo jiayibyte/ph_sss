@@ -30,7 +30,7 @@ export interface ProfessionGroup {
 export const PRC_PROFESSIONS: ProfessionGroup[] = [
   {
     id: 'nursing',
-    heading: 'Nursing Board Exam (PNLE) 2026',
+    heading: 'Nursing Board Exam (PNLE) 2027',
     navLabel: 'Nursing (PNLE)',
     exams: ['Nurses (PNLE)', 'Nurses (PNLE, 2nd exam)'],
     aka: ['NLE', 'PNLE', 'nurse licensure exam', 'nursing board exam'],
@@ -38,7 +38,7 @@ export const PRC_PROFESSIONS: ProfessionGroup[] = [
   },
   {
     id: 'teachers-let',
-    heading: 'Teachers Board Exam (LET / BLEPT) 2026',
+    heading: 'Teachers Board Exam (LET / BLEPT) 2027',
     navLabel: 'Teachers (LET)',
     exams: [
       'Professional Teachers (LET / BLEPT)',
@@ -49,7 +49,7 @@ export const PRC_PROFESSIONS: ProfessionGroup[] = [
   },
   {
     id: 'criminology',
-    heading: 'Criminology Board Exam 2026',
+    heading: 'Criminology Board Exam 2027',
     navLabel: 'Criminology',
     exams: ['Criminologists', 'Criminologists (2nd exam)'],
     aka: ['criminologist licensure examination', 'crim board exam'],
@@ -57,7 +57,7 @@ export const PRC_PROFESSIONS: ProfessionGroup[] = [
   },
   {
     id: 'accountancy',
-    heading: 'CPA Board Exam (CPALE) 2026',
+    heading: 'CPA Board Exam (CPALE) 2027',
     navLabel: 'CPA (CPALE)',
     exams: [
       'Certified Public Accountants (CPALE)',
@@ -68,7 +68,7 @@ export const PRC_PROFESSIONS: ProfessionGroup[] = [
   },
   {
     id: 'civil-engineering',
-    heading: 'Civil Engineering Board Exam 2026',
+    heading: 'Civil Engineering Board Exam 2027',
     navLabel: 'Civil Engineering',
     exams: ['Civil Engineers', 'Civil Engineers (2nd exam)'],
     aka: ['civil engineer licensure exam', 'CE board exam'],
@@ -76,7 +76,7 @@ export const PRC_PROFESSIONS: ProfessionGroup[] = [
   },
   {
     id: 'medical-technology',
-    heading: 'Medical Technology Board Exam (MTLE) 2026',
+    heading: 'Medical Technology Board Exam (MTLE) 2027',
     navLabel: 'Med Tech',
     exams: ['Medical Technologists', 'Medical Technologists (2nd exam)'],
     aka: ['MTLE', 'med tech board exam', 'medical technologist licensure exam'],
@@ -84,7 +84,7 @@ export const PRC_PROFESSIONS: ProfessionGroup[] = [
   },
   {
     id: 'electrical-engineering',
-    heading: 'Electrical Engineering Board Exam (REE / RME) 2026',
+    heading: 'Electrical Engineering Board Exam (REE / RME) 2027',
     navLabel: 'Electrical Eng.',
     exams: [
       'Registered Electrical Engineers',
@@ -97,7 +97,7 @@ export const PRC_PROFESSIONS: ProfessionGroup[] = [
   },
   {
     id: 'electronics-engineering',
-    heading: 'Electronics Engineering Board Exam (ECE / ECT) 2026',
+    heading: 'Electronics Engineering Board Exam (ECE / ECT) 2027',
     navLabel: 'Electronics Eng.',
     exams: [
       'Electronics Engineers',
@@ -110,7 +110,7 @@ export const PRC_PROFESSIONS: ProfessionGroup[] = [
   },
   {
     id: 'mechanical-engineering',
-    heading: 'Mechanical Engineering Board Exam 2026',
+    heading: 'Mechanical Engineering Board Exam 2027',
     navLabel: 'Mechanical Eng.',
     exams: [
       'Mechanical Engineers',
@@ -123,7 +123,7 @@ export const PRC_PROFESSIONS: ProfessionGroup[] = [
   },
   {
     id: 'physicians',
-    heading: 'Physician Licensure Exam (PLE) 2026',
+    heading: 'Physician Licensure Exam (PLE) 2027',
     navLabel: 'Physicians (PLE)',
     exams: ['Physicians (PLE)', 'Physicians (PLE, 2nd exam)'],
     aka: ['PLE', 'medical board exam', 'physician board exam'],
@@ -131,7 +131,7 @@ export const PRC_PROFESSIONS: ProfessionGroup[] = [
   },
   {
     id: 'midwifery',
-    heading: 'Midwifery Board Exam 2026',
+    heading: 'Midwifery Board Exam 2027',
     navLabel: 'Midwifery',
     exams: ['Midwives', 'Midwives (2nd exam)'],
     aka: ['midwife licensure exam', 'midwifery board exam'],
@@ -139,7 +139,7 @@ export const PRC_PROFESSIONS: ProfessionGroup[] = [
   },
   {
     id: 'pharmacy',
-    heading: 'Pharmacist Board Exam 2026',
+    heading: 'Pharmacist Board Exam 2027',
     navLabel: 'Pharmacy',
     exams: ['Pharmacists', 'Pharmacists (2nd exam)'],
     aka: ['pharmacy licensure exam', 'pharmacist board exam'],
@@ -147,7 +147,7 @@ export const PRC_PROFESSIONS: ProfessionGroup[] = [
   },
   {
     id: 'psychology',
-    heading: 'Psychometrician & Psychologist Board Exam 2026',
+    heading: 'Psychometrician & Psychologist Board Exam 2027',
     navLabel: 'Psychology',
     exams: ['Psychometricians', 'Psychologists'],
     aka: ['psychometrician board exam', 'psychologist licensure exam'],
@@ -155,7 +155,7 @@ export const PRC_PROFESSIONS: ProfessionGroup[] = [
   },
   {
     id: 'social-work',
-    heading: 'Social Work Board Exam 2026',
+    heading: 'Social Work Board Exam 2027',
     navLabel: 'Social Work',
     exams: ['Social Workers'],
     aka: ['social worker licensure exam', 'social work board exam'],
@@ -163,7 +163,7 @@ export const PRC_PROFESSIONS: ProfessionGroup[] = [
   },
   {
     id: 'architecture',
-    heading: 'Architecture Board Exam 2026',
+    heading: 'Architecture Board Exam 2027',
     navLabel: 'Architecture',
     exams: ['Architects', 'Architects (2nd exam)'],
     aka: ['architect licensure exam', 'architecture board exam'],
@@ -171,7 +171,7 @@ export const PRC_PROFESSIONS: ProfessionGroup[] = [
   },
   {
     id: 'dentistry',
-    heading: 'Dentistry Board Exam 2026',
+    heading: 'Dentistry Board Exam 2027',
     navLabel: 'Dentistry',
     exams: [
       'Dentists (Written)',
@@ -184,7 +184,7 @@ export const PRC_PROFESSIONS: ProfessionGroup[] = [
   },
   {
     id: 'physical-occupational-therapy',
-    heading: 'Physical & Occupational Therapy Board Exam 2026',
+    heading: 'Physical & Occupational Therapy Board Exam 2027',
     navLabel: 'PT / OT',
     exams: [
       'Physical Therapists',
@@ -197,7 +197,7 @@ export const PRC_PROFESSIONS: ProfessionGroup[] = [
   },
   {
     id: 'radiologic-technology',
-    heading: 'Radiologic Technology Board Exam 2026',
+    heading: 'Radiologic Technology Board Exam 2027',
     navLabel: 'Rad Tech',
     exams: ['Radiologic Technologists', 'X-Ray Technologists'],
     aka: ['radtech board exam', 'radiologic technologist licensure exam', 'x-ray technologist exam'],
@@ -205,7 +205,7 @@ export const PRC_PROFESSIONS: ProfessionGroup[] = [
   },
   {
     id: 'agriculture',
-    heading: 'Agriculturist Board Exam 2026',
+    heading: 'Agriculturist Board Exam 2027',
     navLabel: 'Agriculture',
     exams: ['Agriculturists'],
     aka: ['agriculturist licensure exam', 'agriculture board exam', 'AgLE', 'licensure examination for agriculturists'],
@@ -213,7 +213,7 @@ export const PRC_PROFESSIONS: ProfessionGroup[] = [
   },
   {
     id: 'chemical-engineering',
-    heading: 'Chemical Engineering Board Exam 2026',
+    heading: 'Chemical Engineering Board Exam 2027',
     navLabel: 'ChemE',
     exams: ['Chemical Engineers', 'Chemical Engineers (2nd exam)'],
     aka: ['ChE board exam', 'ChELE', 'ChemE board exam', 'chemical engineer licensure exam'],
@@ -221,7 +221,7 @@ export const PRC_PROFESSIONS: ProfessionGroup[] = [
   },
   {
     id: 'veterinary-medicine',
-    heading: 'Veterinarian Board Exam 2026',
+    heading: 'Veterinarian Board Exam 2027',
     navLabel: 'Vet Med',
     exams: ['Veterinarians'],
     aka: ['vet board exam', 'VMLE', 'veterinary medicine board exam', 'veterinarian licensure exam'],
@@ -229,7 +229,7 @@ export const PRC_PROFESSIONS: ProfessionGroup[] = [
   },
   {
     id: 'nutrition-dietetics',
-    heading: 'Nutritionist-Dietitian Board Exam 2026',
+    heading: 'Nutritionist-Dietitian Board Exam 2027',
     navLabel: 'Nutrition',
     exams: ['Nutritionist-Dietitians'],
     aka: ['ND board exam', 'nutrition and dietetics board exam', 'RND board exam', 'dietitian licensure exam'],
@@ -237,7 +237,7 @@ export const PRC_PROFESSIONS: ProfessionGroup[] = [
   },
   {
     id: 'customs-brokers',
-    heading: 'Customs Broker Board Exam 2026',
+    heading: 'Customs Broker Board Exam 2027',
     navLabel: 'Customs Broker',
     exams: ['Customs Brokers'],
     aka: ['customs broker licensure exam', 'CBLE', 'customs broker board exam', 'customs administration board exam'],

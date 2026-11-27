@@ -2,31 +2,32 @@
 import ToolPageLayout from '../layouts/ToolPageLayout.astro';
 import PrcScheduleTable from '../islands/PrcScheduleTable';
 import PrcProfessionSections from '../components/PrcProfessionSections.astro';
-import PrcScheduleStatus from '../components/PrcScheduleStatus.astro';
-import scheduleStatus from '../data/prc/next-schedule-status.json';
-import prcRules from '../data/prc/2026.json';
+import prcRules from '../data/prc/2027.json';
+import prc2026 from '../data/prc/2026.json';
 import { PRC_PROFESSIONS, resolveGroup, scheduleSentence } from '../lib/prcProfessions';
 import type { PrcExamEntry, PrcRules } from '../lib/rules/types';
 import { SITE } from '../../site.config';
-import { educationEvents } from '../lib/prcCalendar';
+import { educationEvents, lastExamDate } from '../lib/prcCalendar';
 import { todayInManila } from '../lib/today.mjs';
 import { PROFESSION_PAGES } from '../lib/prcProfessionPages';
 import { TOOL_PAGES } from '../lib/pages';
 import { upcomingExams } from '../lib/prcUpcoming';
 
 const meta = prcRules.meta;
-const nextYear = prcRules.year + 1;
-/* Exam guides, linked above the table: GSC 2026-09-20..26 showed profession
-   queries ("when is radtech board exam 2026", "midwifery exam schedule 2026",
-   "psychometrician board exam 2027 schedule") landing on this hub. */
+const year = prcRules.year;
+const prevYear = prc2026.year;
+const today = todayInManila();
+const res2270Pdf =
+  'https://www.prc.gov.ph/sites/default/files/2026-2270%20Schedule%20of%20Licensure%20Examinations%20for%20the%20Year%202027.pdf';
+
+/* Exam guides, linked above the table. */
 const guides = [TOOL_PAGES.nursingSchedule, ...PROFESSION_PAGES.map((p) => TOOL_PAGES[p.toolKey])];
-/* Event markup for exams in the next 60 days (build date, Manila; rebuilt nightly on the server). */
-const eventSchema = educationEvents(
-  prcRules as PrcRules,
-  prcRules.exams as PrcExamEntry[],
-  `${SITE.url}/prc-board-exam-schedule/`,
-  todayInManila(),
-);
+
+/* Event markup for exams in the next 60 days across any remaining 2026 sittings and 2027. */
+const eventSchema = [
+  ...educationEvents(prc2026 as unknown as PrcRules, prc2026.exams as PrcExamEntry[], `${SITE.url}/prc-board-exam-schedule/`, today),
+  ...educationEvents(prcRules as unknown as PrcRules, prcRules.exams as PrcExamEntry[], `${SITE.url}/prc-board-exam-schedule/`, today),
+];
 
 /* FAQ dates are generated from the rule data, so next year's PRC resolution
    updates these answers without anyone re-typing a date. */
@@ -34,25 +35,27 @@ const byName = new Map((prcRules.exams as PrcExamEntry[]).map((e) => [e.exam, e]
 function sched(id: string): string {
   const group = PRC_PROFESSIONS.find((g) => g.id === id);
   if (!group) throw new Error(`FAQ references unknown PRC profession id "${id}".`);
-  return scheduleSentence(resolveGroup(group, byName, prcRules.year));
+  return scheduleSentence(resolveGroup(group, byName, year));
 }
-/* Next exams from the build date (rebuilt nightly): the hub ranks ~8–10 for
-   "october 2026 cpale schedule", "ple dates", "exam this month" (GSC 2026-09-28..10-04)
-   while its description named no exam at all. */
+
 const noYear = (d: string): string => d.replace(/, \d{4}.*$/, '');
-/* Exams with their own page over the next 45 days, others only over the next 14. */
-const in14 = new Date(Date.parse(`${todayInManila()}T00:00:00Z`) + 14 * 86_400_000).toISOString().slice(0, 10);
-const comingUp = upcomingExams(prcRules.exams as PrcExamEntry[], todayInManila(), 45)
+const in14 = new Date(Date.parse(`${today}T00:00:00Z`) + 14 * 86_400_000).toISOString().slice(0, 10);
+const allExams = [...(prc2026.exams as PrcExamEntry[]), ...(prcRules.exams as PrcExamEntry[])];
+const remainingPrev = (prc2026.exams as PrcExamEntry[]).filter((e) => lastExamDate(e) >= today);
+const comingUp = upcomingExams(allExams, today, 45)
   .filter((u) => u.href || u.entry.first_date <= in14)
   .slice(0, 10)
-  .map((u, i, all) => ({ ...u, text: `${noYear(u.entry.dates_display)}${u.inProgress ? ' (under way)' : ''}${i < all.length - 1 ? ';' : '.'}` }));
+  .map((u, i, all) => ({
+    ...u,
+    text: `${noYear(u.entry.dates_display)}${u.inProgress ? ' (under way)' : ''}${i < all.length - 1 ? ';' : '.'}`,
+  }));
 const withPage = comingUp.filter((u) => u.href);
 const description = (() => {
   const tails = [
-    `All ${prcRules.exams.length} ${prcRules.year} dates, filing deadlines and results; ${nextYear} status and official sources.`,
-    `All ${prcRules.exams.length} ${prcRules.year} dates; ${nextYear} status and official sources.`,
+    `All ${prcRules.exams.length} ${year} dates, filing windows & target results (Res. 2270, s. 2026).`,
+    `All ${prcRules.exams.length} ${year} dates & filing windows (Res. 2270, s. 2026).`,
   ];
-  const fallback = `All ${prcRules.exams.length} PRC board exams for ${prcRules.year}: dates, filing deadlines and results. Check the ${nextYear} status and official sources.`;
+  const fallback = `Official ${year} PRC board exam schedule (Res. 2270, s. 2026): all ${prcRules.exams.length} exam dates, LERIS filing windows and target result dates, plus ${prevYear} results.`;
   for (const n of [4, 3, 2]) {
     if (withPage.length < n) continue;
     for (const tail of tails) {
@@ -62,72 +65,77 @@ const description = (() => {
   }
   return fallback;
 })();
+
 const datasetSchema = {
   '@context': 'https://schema.org',
   '@type': 'Dataset',
-  name: 'PRC Board Exam Schedule 2026',
-  description:
-    'Schedule of Philippine licensure examinations for 2026 per PRC Resolution No. 2113, s. 2025: exam dates, application windows and target result dates.',
+  name: `PRC Board Exam Schedule ${year}`,
+  description: `Schedule of Philippine licensure examinations for ${year} per PRC Resolution No. 2270, s. 2026: exam dates, application windows and target result dates.`,
   url: `${SITE.url}/prc-board-exam-schedule/`,
   creator: { '@type': 'Organization', name: 'Professional Regulation Commission (source data)' },
   isBasedOn: meta.official_source_url,
   dateModified: meta.last_verified,
-  keywords: ['PRC', 'board exam schedule 2026', 'licensure examination', 'schedule of examination', 'Philippines'],
+  keywords: ['PRC', `board exam schedule ${year}`, 'licensure examination', 'schedule of examination', 'Philippines'],
   distribution: [
     {
       '@type': 'DataDownload',
       encodingFormat: 'application/json',
-      contentUrl: `${SITE.url}/data/prc-board-exam-schedule-2026.json`,
+      contentUrl: `${SITE.url}/data/prc-board-exam-schedule-${year}.json`,
     },
-    { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${SITE.url}/data/prc-board-exam-schedule-2026.csv` },
+    {
+      '@type': 'DataDownload',
+      encodingFormat: 'text/csv',
+      contentUrl: `${SITE.url}/data/prc-board-exam-schedule-${year}.csv`,
+    },
   ],
   temporalCoverage: `${meta.effective_from}/${meta.effective_to}`,
   spatialCoverage: { '@type': 'Place', name: 'Philippines' },
 };
+
 const faqs = [
   {
-    q: 'When is the nursing board exam (PNLE) in 2026?',
-    a: `The Philippine Nurse Licensure Examination has two rounds in 2026: ${sched('nursing')} The PNLE is given twice a year, so a candidate who misses the first filing window can target the second round.`,
+    q: `When is the nursing board exam (PNLE) in ${year}?`,
+    a: `The Philippine Nurse Licensure Examination returns to May and November in ${year}: ${sched('nursing')} Filing is through LERIS; see the <a href="/nursing-board-exam-schedule/">PNLE ${year} guide</a> for requirements and 2019–2026 passing rates.`,
   },
   {
-    q: 'When is the LET (teachers board exam) in 2026?',
-    a: `The Professional Teachers licensure examination (LET / BLEPT) is scheduled for ${sched('teachers-let')} Both rounds fall on a Sunday and are administered nationwide.`,
+    q: `When is the LET (teachers board exam) in ${year}?`,
+    a: `The Professional Teachers licensure examination (LET / BLEPT) is scheduled for ${sched('teachers-let')} Both rounds fall on a Sunday. For the March 21, 2027 exam, LERIS filing opens December 3, 2026 and closes February 1, 2027. September 2026 LET results came out November 25, 2026 (Elementary 65.41%, Secondary 75.98%) — see the <a href="/let-board-exam-schedule/">LET guide</a>.`,
   },
   {
-    q: 'When is the criminology board exam in 2026?',
-    a: `The Criminologist Licensure Examination runs ${sched('criminology')} It is given twice in 2026, in February and August.`,
+    q: `When is the criminology board exam in ${year}?`,
+    a: `The Criminologist Licensure Examination runs ${sched('criminology')} It is given twice in ${year}, in February and August.`,
   },
   {
-    q: 'When is the CPA board exam (CPALE) in 2026?',
-    a: `The Certified Public Accountant Licensure Examination is scheduled for ${sched('accountancy')} CPALE is given twice in 2026, in May and October.`,
+    q: `When is the CPA board exam (CPALE) in ${year}?`,
+    a: `The Certified Public Accountant Licensure Examination is scheduled for ${sched('accountancy')} CPALE is given twice in ${year}, in May and October.`,
   },
   {
-    q: 'When is the civil engineering board exam in 2026?',
-    a: `The Civil Engineer Licensure Examination is scheduled for ${sched('civil-engineering')} It is offered twice in 2026, in March and September.`,
+    q: `When is the civil engineering board exam in ${year}?`,
+    a: `The Civil Engineer Licensure Examination is scheduled for ${sched('civil-engineering')} It is offered twice in ${year}, in March and September.`,
   },
   {
-    q: 'When is the med tech board exam (MTLE) in 2026?',
-    a: `The Medical Technologist Licensure Examination is scheduled for ${sched('medical-technology')} It is offered twice in 2026, in March and August.`,
+    q: `When is the med tech board exam (MTLE) in ${year}?`,
+    a: `The Medical Technologist Licensure Examination is scheduled for ${sched('medical-technology')} It is offered twice in ${year}, in March and August.`,
   },
   {
-    q: 'When is the physician licensure exam (PLE) in 2026?',
-    a: `The Physician Licensure Examination is scheduled for ${sched('physicians')} Each PLE round is split across two weekends.`,
+    q: `When is the physician licensure exam (PLE) in ${year}?`,
+    a: `The Physician Licensure Examination is scheduled for ${sched('physicians')} Each PLE round is split across two pairs of exam days, in April and October.`,
   },
   {
     q: 'How do I apply for a PRC board exam?',
-    a: 'File online through LERIS (the PRC Licensure Examination and Registration Information System) at online.prc.gov.ph within the application window, upload your documents, pay the fee, and book your appointment. Applications after the deadline are not accepted except in justifiable cases defined by PRC rules.',
+    a: 'File online through LERIS (the PRC Licensure Examination and Registration Information System) at online.prc.gov.ph within the application window, upload your documents, pay the fee, and book your appointment. Under PRC Resolution No. 2270, s. 2026, late applications are not accepted except in justifiable cases under Commission Resolution No. 2094, s. 2025.',
   },
   {
     q: 'Are the result dates in this table official?',
-    a: 'They are the target release dates printed in PRC Resolution No. 2113, s. 2025. PRC describes them as targets, not guarantees — actual release can move. Always check prc.gov.ph for the official results announcement.',
+    a: 'They are the target release dates printed in PRC Resolution No. 2270, s. 2026. PRC describes them as targets, not guarantees — actual release can move. Always check prc.gov.ph for the official results announcement.',
   },
   {
-    q: 'When will PRC release the schedule of exam for 2027?',
-    a: `We did not locate an official ${nextYear} calendar in our PRC source review on ${scheduleStatus.checked_on}. The ${prcRules.year} calendar was posted on November 17, 2025, but this does not confirm the ${nextYear} release date. Check PRC announcements for later notices; dates will be added here after verification.`,
+    q: `Where can I check ${prevYear} board exam results and remaining December ${prevYear} exams?`,
+    a: `Every released ${prevYear} passing rate (including the September 2026 LET released November 25, 2026) and every remaining ${prevYear} target release date is on the <a href="/board-exam-results-2026/">PRC Board Exam Results ${prevYear}</a> page; the ${prevYear} schedule CSV and JSON remain downloadable from the <a href="/data/">Exam Data Library</a>.`,
   },
   {
-    q: 'Kailan ang board exam ng nursing sa 2026?',
-    a: `The PNLE has two rounds in 2026: ${sched('nursing')} Filing is online through LERIS within the application window shown in the table above.`,
+    q: `Kailan ang board exam ng nursing sa ${year}?`,
+    a: `Bumalik sa May at November ang PNLE sa ${year}: ${sched('nursing')} Mag-file online sa LERIS (online.prc.gov.ph) sa loob ng application window sa talahanayan sa itaas.`,
   },
   {
     q: 'Paano mag-apply sa PRC board exam online?',
@@ -137,23 +145,24 @@ const faqs = [
 ---
 
 <ToolPageLayout
-  title={`PRC Exam Schedule ${nextYear} Status & ${prcRules.year} Board Exam Dates`}
+  title={`PRC Board Exam Schedule ${year} – All ${prcRules.exams.length} Licensure Exam Dates`}
   description={description}
   path="/prc-board-exam-schedule/"
-  h1={`PRC Board Exam Schedule ${prcRules.year} and ${nextYear} Status`}
+  h1={`PRC Board Exam Schedule ${year}`}
   faqs={faqs}
-  related={['nursingSchedule', 'oec', 'takeHome', 'sssTable']}
+  related={['nursingSchedule', 'letSchedule', 'prcResults', 'oec']}
   isApp={false}
   extraSchema={[datasetSchema, ...eventSchema]}
 >
   <Fragment slot="answer">
     <p>
-      The official {prcRules.year} PRC schedule of examination is <strong>PRC Resolution No. 2113, s.
-      2025</strong>: {prcRules.exams.length} licensure examinations with their filing windows and target
-      results dates — search or filter them below. For {nextYear}, check the
-      <a href="#schedule-2027">date and filing status</a> before using an older year's dates.
+      The official {year} PRC schedule of examination is <strong>PRC Resolution No. 2270, s. 2026</strong>{' '}
+      (signed November 24, 2026): <strong>{prcRules.exams.length} licensure examinations</strong> with their
+      LERIS filing windows and target result dates — search or filter them below. Looking for {prevYear} passing
+      rates (including the September {prevYear} LET released November 25, {prevYear})
+      {remainingPrev.length > 0 ? ` or the ${remainingPrev.length} remaining late-${prevYear} exams` : ''}? See{' '}
+      <a href="/board-exam-results-2026/">PRC Board Exam Results {prevYear}</a>.
     </p>
-    <PrcScheduleStatus />
     {comingUp.length > 0 && (
       <p>
         <strong>Coming up:</strong>{' '}
@@ -181,47 +190,59 @@ const faqs = [
 
   <PrcProfessionSections />
 
-  <p><a href="/data/prc-board-exam-schedule-2026.csv" download="aytool-prc-exams-2026.csv">Download this 2026 calendar as CSV</a> ·
-    <a href="/data/">Data definitions, sources and reuse guidance</a>.</p>
+  <p>
+    <a href={`/data/prc-board-exam-schedule-${year}.csv`} download={`aytool-prc-exams-${year}.csv`}>
+      Download this {year} calendar as CSV
+    </a>{' '}
+    · <a href={`/data/prc-board-exam-schedule-${year}.json`}>View {year} JSON</a> ·{' '}
+    <a href="/data/">All downloads ({year} &amp; {prevYear}), field definitions and sources</a>.
+  </p>
+
+  <h2 id="schedule-2027">What Changed in the {year} PRC Schedule</h2>
+  <ul>
+    <li>
+      <strong>Nursing (PNLE) returns to May and November:</strong> after shifting to February and August in
+      {prevYear}, PRC set the {year} PNLE for <strong>May 17–18</strong> and <strong>November 20–21, {year}</strong>{' '}
+      — see the <a href="/nursing-board-exam-schedule/#pnle-2027">PNLE {year} schedule and filing windows</a>.
+    </li>
+    <li>
+      <strong>LET / BLEPT (Teachers):</strong> scheduled on two Sundays — <strong>March 21, {year}</strong>{' '}
+      (filing December 3, {prevYear} to February 1, {year}) and <strong>September 19, {year}</strong> (filing June 4
+      to August 5, {year}). See the <a href="/let-board-exam-schedule/">LET {year} guide and September {prevYear} pass rates</a>.
+    </li>
+    <li>
+      <strong>Physicians (PLE):</strong> the first sitting moves from March to <strong>April 5–6 &amp; 12–13, {year}</strong>;
+      the second sitting stays in October (<strong>October 2–3 &amp; 9–10, {year}</strong>).
+    </li>
+    <li>
+      <strong>Second sitting and CBLE updates:</strong> Respiratory Therapists expands to two rounds in {year}{' '}
+      (February 3–4 and October 27–28, both CBLE), while Interior Designers and Real Estate Consultants (Written)
+      are listed as computer-based (CBLE).
+    </li>
+    <li>
+      <strong>Early-{year} filing windows already open:</strong> LERIS filing for January to early-March {year}{' '}
+      exams (Architects, Sanitary Engineers, Respiratory Therapists, Criminologists, Mechanical Engineers, Master
+      Plumbers and Civil Engineers) opens November 27, {prevYear}.
+    </li>
+  </ul>
 
   <h2>How to Use This Schedule</h2>
   <ul>
-    <li><strong>Application window:</strong> file through PRC's LERIS portal between the opening date and the deadline. Deadlines falling on weekends or holidays move to the next working day.</li>
-    <li><strong>Exam dates:</strong> multi-day entries mean the exam spans several days; "CBLE" marks computer-based licensure examinations.</li>
-    <li><strong>Results:</strong> dates marked <em>target</em> are the release dates printed in the resolution; once PRC publishes the results, the actual date replaces it, marked <em>released</em>. Passing rates and examinee counts for every release are on the <a href="/board-exam-results-2026/">PRC Board Exam Results 2026</a> page; actual releases are announced only on prc.gov.ph.</li>
-    <li><strong>Rescheduled exams:</strong> PRC moves individual sittings by advisory when weather or emergencies intervene — e.g., the August 2026 NLE in Region III and its second day in Metro Manila were moved to September 11–12, 2026 because of flooding, and the results still came out on the target date, September 18. Such changes appear as a note beside the exam in the table.</li>
+    <li><strong>Application window:</strong> file through PRC's LERIS portal between the opening date and the deadline. Under Resolution No. 2270, s. 2026, deadlines falling on weekends or holidays move automatically to the next working day.</li>
+    <li><strong>Exam dates:</strong> multi-day entries mean the exam spans several days; "CBLE" marks computer-based licensure examinations. Regional oral/technical upgrading exams for already-registered PME, PEE and PECE engineers are listed separately in PRC's resolution and are not included in this licensure table.</li>
+    <li><strong>Results:</strong> dates marked <em>target</em> are the release dates printed in Resolution No. 2270, s. 2026; once PRC publishes results, the actual release date replaces the target, marked <em>released</em>. Passing rates and examinee counts for {prevYear} are on the <a href="/board-exam-results-2026/">PRC Board Exam Results {prevYear}</a> page; actual releases are announced only on prc.gov.ph.</li>
+    <li><strong>Rescheduled exams:</strong> PRC can amend dates or testing centers by later resolution or weather advisory. Verified changes appear as a note beside the affected row.</li>
     <li><strong>SPLE:</strong> Special Professional Licensure Examinations for OFWs abroad are scheduled by separate PRC issuances and are not in this table.</li>
     <li><strong>Marine officers:</strong> Marine Deck/Engine licensure moved from PRC to MARINA in 2014 and is not part of the PRC calendar.</li>
   </ul>
 
-  <h2 id="schedule-2027">PRC Schedule of Exam {nextYear}: Dates and Filing Status</h2>
-  <p>
-    We did not locate a verified {nextYear} schedule in the sources reviewed on
-    <time datetime={scheduleStatus.checked_on}>{scheduleStatus.checked_on}</time>.
-    The {nextYear} exam dates, application windows and testing centers are therefore unconfirmed
-    in this guide. The {prcRules.year} table is not a substitute for the new calendar.
-  </p>
-  <ul>
-    <li><strong>Confirm the year:</strong> open PRC's new calendar or resolution and check that it explicitly covers {nextYear}.</li>
-    <li><strong>Find your profession:</strong> note every exam day, the filing opening and the filing deadline; separate rounds have separate windows.</li>
-    <li><strong>Check later notices:</strong> subsequent PRC resolutions and programs can amend dates or testing centers.</li>
-    <li><strong>File through LERIS:</strong> use <a href="https://online.prc.gov.ph/">online.prc.gov.ph</a> and the official documentary requirements for your profession.</li>
-  </ul>
-  <p>
-    PRC posted the {prcRules.year} calendar on
-    <a href={scheduleStatus.previous_release_url}>November 17, 2025</a>. That is historical context,
-    not a confirmed publication date for the {nextYear} calendar. New dates will appear here and
-    in the exam calendar feeds after we verify and publish them. See the
-    <a href="/nursing-board-exam-schedule/#pnle-2027">PNLE {nextYear} status</a> for nursing, or choose
-    your profession's guide above for requirements and filing steps.
-  </p>
-
   <h2>Official Source</h2>
   <p>
-    <a href={meta.official_source_url} target="_blank" rel="noopener">{meta.official_source_label}</a>
-    — Resolution No. 2113, Series of 2025, signed October 23, 2025. Last verified
+    <a href={meta.official_source_url} target="_blank" rel="noopener">{meta.official_source_label}</a>{' '}
+    and <a href={res2270Pdf} target="_blank" rel="noopener">PRC Resolution No. 2270, Series of 2026 (PDF)</a>,
+    signed November 24, 2026. Last verified{' '}
     {new Date(meta.last_verified + 'T00:00:00').toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}.
-    Apply, verify results and process your license only on the official
+    Apply, verify results and process your license only on the official{' '}
     <a href="https://www.prc.gov.ph/" target="_blank" rel="noopener">PRC website</a> and LERIS
     portal — AyTool is independent, does not host exam results, and cannot process applications.
   </p>

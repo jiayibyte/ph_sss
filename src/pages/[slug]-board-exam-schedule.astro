@@ -10,7 +10,8 @@ import ToolPageLayout from '../layouts/ToolPageLayout.astro';
 import PrcSubscribe from '../components/PrcSubscribe.astro';
 import PrcScheduleStatus from '../components/PrcScheduleStatus.astro';
 import scheduleStatus from '../data/prc/next-schedule-status.json';
-import prcRules from '../data/prc/2026.json';
+import prcRules from '../data/prc/2027.json';
+import prcPrev from '../data/prc/2026.json';
 import { PRC_PROFESSIONS, resolveGroup, scheduleSentence } from '../lib/prcProfessions';
 import { PROFESSION_PAGES, heldH1, heldTitle, type ProfessionPage } from '../lib/prcProfessionPages';
 import { educationEvents, icsPath, lastExamDate } from '../lib/prcCalendar';
@@ -27,18 +28,28 @@ const { page } = Astro.props as { page: ProfessionPage };
 const meta = prcRules.meta;
 const year = prcRules.year;
 const nextYear = year + 1;
+const prevYear = prcPrev.year;
 const pagePath = `/${page.slug}-board-exam-schedule/`;
 const pageUrl = `${SITE.url}${pagePath}`;
+const res2270Pdf =
+  'https://www.prc.gov.ph/sites/default/files/2026-2270%20Schedule%20of%20Licensure%20Examinations%20for%20the%20Year%202027.pdf';
 
 const byName = new Map((prcRules.exams as PrcExamEntry[]).map((e) => [e.exam, e]));
 const group = PRC_PROFESSIONS.find((g) => g.id === page.groupId);
 if (!group) throw new Error(`Profession page "${page.slug}" references unknown PRC group "${page.groupId}".`);
-const rounds = [...resolveGroup(page.exams ? { ...group, exams: page.exams } : group, byName, year)].sort((a, b) =>
+const examNames = page.exams ?? group.exams;
+const rounds = [...resolveGroup({ ...group, exams: examNames }, byName, year)].sort((a, b) =>
   a.first_date.localeCompare(b.first_date),
 );
 
-/* Related: the PRC master schedule + the other exam pages (siblings), so the
-   cluster links to itself; capped at 4 cards like every other page. */
+/* Prior-year rounds (2026): used to surface any remaining late-2026 sitting or
+   the most recent official 2026 release (e.g. Sept 2026 LET released Nov 25). */
+const prevByName = new Map((prcPrev.exams as PrcExamEntry[]).map((e) => [e.exam, e]));
+const prevRounds = examNames
+  .flatMap((n) => prevByName.get(n) ?? [])
+  .sort((a, b) => a.first_date.localeCompare(b.first_date));
+
+/* Related: the PRC master schedule + the other exam pages (siblings), capped at 4. */
 const siblingKeys = PROFESSION_PAGES.filter((p) => p.slug !== page.slug).map((p) => p.toolKey as string);
 const related = (page.related ?? ['prc', 'nursingSchedule', ...siblingKeys])
   .filter((k) => k in TOOL_PAGES)
@@ -49,38 +60,30 @@ const fmt = (d: string | null | undefined): string =>
     ? new Date(d + 'T00:00:00').toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })
     : 'to be announced';
 
-/* Build-date status (Philippine calendar day). The server rebuilds the live
-   commit every night at 00:05 Manila time (infra/server/), so "next round" and
-   "filing is open" are at most a day old, never a hand-typed date. */
+const fmtShort = (d: string): string =>
+  new Date(d + 'T00:00:00').toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
+
+const passPct = (r: PrcExamEntry): string | null =>
+  r.passers && r.examinees ? ((r.passers / r.examinees) * 100).toFixed(2) : null;
+
 const today = todayInManila();
-/* A round stays "next" until its LAST exam day (lastExamDate) — the October 2026
-   PLE runs Oct 3–4 & 10–11, and first_date alone called it done on October 4. */
 const upcoming = rounds.filter((r) => lastExamDate(r) >= today);
 const next = upcoming[0];
 const inProgress = next ? next.first_date < today : false;
 const released = rounds.filter((r) => r.results_released);
-const filingOpen = next?.application_deadline ? next.application_deadline >= today : false;
+const filingNotYetOpen = !!(next?.application_start && next.application_start > today);
+const filingOpen = !!(next?.application_deadline && !filingNotYetOpen && next.application_deadline >= today);
 
-/* Once every round of the year has been held, searchers want next year's dates or
-   the latest results (GSC 2026-09-20..26: "<profession> board exam 2027" queries at
-   positions 1–4 with zero clicks while every title still said 2026). Title,
-   description and the answer switch on the build date — the nightly rebuild flips
-   a page the day after its last round starts.
+const prevUpcoming = prevRounds.filter((r) => lastExamDate(r) >= today);
+const prevAwaitingResults = prevRounds.filter(
+  (r) => lastExamDate(r) < today && !r.results_released && r.results_target && r.results_target >= today,
+);
+const prevReleased = prevRounds.filter((r) => r.results_released && r.passers && r.examinees);
+const prevLatestReleased = prevReleased.at(-1);
+const prevLatestPct = prevLatestReleased ? passPct(prevLatestReleased) : null;
 
-   What they switch TO matters as much. Until PRC's next-year calendar is verified
-   and added to src/data/prc/, this page has no next-year dates, so the title, H1
-   and description name next year only as a dated status ("2027 Schedule Status",
-   "As of Nov 9, 2026, PRC has not posted its 2027 schedule"). The earlier
-   "<exam> 2027 Schedule & 2026 Results" titles advertised a schedule the page
-   could not show. Google's people-first guidance names exactly that pattern
-   ("promise to answer a question that actually has no answer"), and it was live
-   on every held page when the site's Google visibility collapsed on 2026-11-02. */
 const allHeld = !next;
 const latest = rounds.at(-1);
-const passPct = (r: PrcExamEntry): string | null =>
-  r.passers && r.examinees ? ((r.passers / r.examinees) * 100).toFixed(2) : null;
-const fmtShort = (d: string): string =>
-  new Date(d + 'T00:00:00').toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
 const latestPct = latest ? passPct(latest) : null;
 const latestResults = !latest
   ? ''
@@ -93,10 +96,6 @@ const latestResults = !latest
       : `PRC has not announced the results date for the ${latest.dates_display} exam.`;
 const monthOf = (d: string): string => new Date(d + 'T00:00:00').toLocaleDateString('en-PH', { month: 'long' });
 
-/* Between the first exam day and PRC's release, searchers ask for the results date
-   ("when is the ple 2026 results", "ple october 2026 results": Bing, Oct 2026, clicks
-   at position 1). While a round is under way, or its results are still ahead of the
-   target, the title and description lead with the results target. */
 const resultsRound = inProgress
   ? next
   : !next && latest && !latest.results_released && latest.results_target && latest.results_target >= today
@@ -113,10 +112,6 @@ const resultsTitle = (() => {
   );
 })();
 
-/* A round starting within MONTH_TITLE_DAYS gets a month-specific title — searchers name
-   the month ("cpale 2026 october schedule", "physicians licensure exam for october 2026",
-   "ece october 2026 board exam final date": GSC and Bing, September 2026). Longest
-   variant that fits 65 characters; the generic title otherwise. */
 const MONTH_TITLE_DAYS = 75;
 const daysUntil = (d: string): number => Math.round((Date.parse(`${d}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
 const soonTitle = (() => {
@@ -131,22 +126,24 @@ const soonTitle = (() => {
   ];
   return variants.find((t): t is string => t !== null && t.length <= 65) ?? null;
 })();
+
 const title = resultsTitle ?? (allHeld ? heldTitle(page, year) : (soonTitle ?? page.title));
-/* The H1 follows the title once every round is held (title said 2027, H1 still 2026). */
 const h1 = allHeld ? heldH1(page, year) : page.h1;
 if (title.length > 65) {
   throw new Error(`${pagePath}: title "${title}" is ${title.length} chars (max 65) — set page.titleNextYear in prcProfessionPages.ts.`);
 }
 
+const filingStatusSentence = next?.application_deadline
+  ? filingNotYetOpen
+    ? `Filing through LERIS opens ${fmt(next.application_start)} and closes ${fmt(next.application_deadline)}.`
+    : filingOpen
+      ? `Filing through LERIS is open until ${fmt(next.application_deadline)}.`
+      : `The LERIS filing window closed on ${fmt(next.application_deadline)}.`
+  : '';
+
 const nextRoundSentence = next
-  ? `${inProgress ? `The ${page.shortName} is under way: ${next.dates_display}.` : `The next ${page.shortName} is on ${next.dates_display}.`} ${
-      next.application_deadline
-        ? filingOpen
-          ? `Filing through LERIS is open until ${fmt(next.application_deadline)}.`
-          : `The LERIS filing window closed on ${fmt(next.application_deadline)}.`
-        : ''
-    } PRC's target results date is ${fmt(next.results_target)}.`
-  : `All ${year} rounds have been held. We did not locate verified ${nextYear} dates in our PRC source review on ${fmt(scheduleStatus.checked_on)}. The previous year's exam months and filing windows do not confirm the next schedule; check PRC for later announcements.`;
+  ? `${inProgress ? `The ${page.shortName} is under way: ${next.dates_display}.` : `The next ${page.shortName} is on ${next.dates_display}.`} ${filingStatusSentence} PRC's target results date is ${fmt(next.results_target)}.`
+  : `All ${year} rounds have been held. We did not locate verified ${nextYear} dates in our PRC source review on ${fmt(scheduleStatus.checked_on)}. Check PRC for later announcements.`;
 
 const datasetSchema = {
   '@context': 'https://schema.org',
@@ -169,13 +166,15 @@ const datasetSchema = {
   spatialCoverage: { '@type': 'Place', name: 'Philippines' },
   isPartOf: `${SITE.url}/prc-board-exam-schedule/`,
 };
-const eventSchema = educationEvents(prcRules as PrcRules, rounds, pageUrl, today);
+const eventSchema = [
+  ...educationEvents(prcPrev as unknown as PrcRules, prevRounds, pageUrl, today),
+  ...educationEvents(prcRules as unknown as PrcRules, rounds, pageUrl, today),
+];
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const times = rounds.length === 1 ? 'once' : rounds.length === 2 ? 'twice' : `${rounds.length} times`;
 const joinList = (parts: string[]) =>
   parts.length <= 1 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
-/* Pre-built sentence fragments (HTML) so no stray whitespace lands before punctuation. */
 const roundsHtml = joinList(
   rounds.map(
     (r) => `<strong>${r.dates_display}</strong> (filing ${fmt(r.application_start)} to ${fmt(r.application_deadline)})`,
@@ -184,10 +183,8 @@ const roundsHtml = joinList(
 const targetsHtml = joinList(
   rounds.map((r) => `<strong>${fmt(r.results_target)}</strong> for the ${r.dates_display} exam`),
 );
-/* Next year's part of a description: a dated statement of what PRC has posted, never a
-   promise of dates ("Subscribe to get them in your calendar" read as if they existed). */
+
 const nextStatus = `As of ${fmtShort(scheduleStatus.checked_on)}, PRC has not posted its ${nextYear} schedule`;
-/* All-held description: longest variant that fits 158 chars. */
 const heldDescription = (() => {
   const head = `All ${year} ${page.shortName} rounds are done`;
   const results = !latest
@@ -203,23 +200,26 @@ const heldDescription = (() => {
   }
   return `${head}. ${nextStatus}.`;
 })();
-/* Upcoming-round description: the next date, whether filing is still open, and the results target. */
+
 const nextDescription = (() => {
   if (!next) return null;
   const filing = next.application_deadline
-    ? filingOpen
-      ? `Filing open until ${fmtShort(next.application_deadline)}`
-      : `Filing closed ${fmtShort(next.application_deadline)}`
+    ? filingNotYetOpen
+      ? `Filing ${fmtShort(next.application_start!).replace(`, ${year}`, '')}–${fmtShort(next.application_deadline)}`
+      : filingOpen
+        ? `Filing open until ${fmtShort(next.application_deadline)}`
+        : `Filing closed ${fmtShort(next.application_deadline)}`
     : 'Filing dates to be announced';
   const results = next.results_target ? `; results target ${fmtShort(next.results_target)}` : '';
   const head = `Next ${page.shortName}: ${next.dates_display}. ${filing}${results}.`;
   return [
-    `${head} Passing score, requirements, past results and a calendar you can subscribe to.`,
+    `${head} Passing score, requirements, past results and calendar feed.`,
     `${head} Passing score, requirements and past results.`,
+    `${head} Passing score and requirements.`,
     head,
   ].find((d) => d.length <= 158) ?? null;
 })();
-/* Results-phase description: the target date first, then next year's status. */
+
 const resultsDescription = (() => {
   if (!resultsRound?.results_target) return null;
   const lead = inProgress
@@ -229,11 +229,12 @@ const resultsDescription = (() => {
   return (
     [
       `${lead} ${target} ${nextStatus}.`,
-      `${lead} ${target} Passing score, past results and a calendar you can subscribe to.`,
+      `${lead} ${target} Passing score, past results and calendar feed.`,
       `${lead} ${target}`,
     ].find((d) => d.length <= 158) ?? null
   );
 })();
+
 const description = resultsDescription ?? (allHeld
   ? heldDescription
   : (nextDescription ??
@@ -274,10 +275,14 @@ const faqs = [
         : ''
     } Targets are printed in the resolution; the actual release is announced only on prc.gov.ph.`,
   },
-  {
-    q: `When will PRC release the ${page.shortName} ${nextYear} schedule?`,
-    a: `We did not locate a confirmed ${nextYear} release date in our PRC source review on ${fmt(scheduleStatus.checked_on)}. PRC posted its ${year} calendar on November 17, 2025; this does not confirm the next year's publication date. Check PRC announcements for notices after our review.`,
-  },
+  ...(allHeld
+    ? [
+        {
+          q: `When will PRC release the ${page.shortName} ${nextYear} schedule?`,
+          a: `We did not locate a confirmed ${nextYear} release date in our PRC source review on ${fmt(scheduleStatus.checked_on)}. Check PRC announcements for notices after our review.`,
+        },
+      ]
+    : []),
   ...(page.retake
     ? [{ q: `Is there a limit on retaking the ${page.shortName}?`, a: `${page.retake.text} (${cite(page.retake.cite)})` }]
     : []),
@@ -305,26 +310,59 @@ const faqs = [
         <strong>All {year} rounds of the {page.examName} have been held</strong>
         ({rounds.map((r) => r.dates_display).join(' and ')}). {latestResults}{' '}
         <strong>Looking for the {nextYear} schedule?</strong> Its dates remain unconfirmed in this
-        guide; see our dated source check below.{' '}
-        {latest?.results_released && (
-          <Fragment>
-            Passing rates for every {year} release are on the{' '}
-            <a href="/board-exam-results-2026/">PRC Board Exam Results {year}</a> page.
-          </Fragment>
-        )}
+        guide; see our dated source check below.
       </p>
     )}
     {next && (
       <p>
-        The <strong>{page.examName}</strong> is given {times} in {year} per
+        The <strong>{page.examName}</strong> is given {times} in {year} per{' '}
         <strong>{meta.rule_version.split(' — ')[0]}</strong>: <Fragment set:html={roundsHtml} />.{' '}
         <strong>{inProgress ? 'Under way now' : 'Next round'}: {next.dates_display}</strong>
         {next.application_deadline
-          ? filingOpen
-            ? ` — filing is open until ${fmt(next.application_deadline)}.`
-            : ` — the filing window closed on ${fmt(next.application_deadline)}.`
+          ? filingNotYetOpen
+            ? ` — filing opens ${fmt(next.application_start)} and closes ${fmt(next.application_deadline)}.`
+            : filingOpen
+              ? ` — filing is open until ${fmt(next.application_deadline)}.`
+              : ` — the filing window closed on ${fmt(next.application_deadline)}.`
           : '.'}{' '}
         Target results date: {fmt(next.results_target)}.
+      </p>
+    )}
+    {prevUpcoming.length > 0 && (
+      <p>
+        <strong>Remaining {prevYear} sitting:</strong>{' '}
+        {prevUpcoming.map((r, i) => (
+          <Fragment>
+            {i > 0 && '; '}
+            {r.dates_display} (target results {fmt(r.results_target)})
+          </Fragment>
+        ))}. See <a href="/board-exam-results-2026/">PRC Board Exam Results {prevYear}</a> for release tracking.
+      </p>
+    )}
+    {prevUpcoming.length === 0 && prevAwaitingResults.length > 0 && (
+      <p>
+        <strong>Latest {prevYear} sitting:</strong>{' '}
+        {prevAwaitingResults.map((r, i) => (
+          <Fragment>
+            {i > 0 && '; '}
+            {r.dates_display} — target results {fmt(r.results_target)}
+          </Fragment>
+        ))}. See <a href="/board-exam-results-2026/">PRC Board Exam Results {prevYear}</a>.
+      </p>
+    )}
+    {prevUpcoming.length === 0 && prevAwaitingResults.length === 0 && prevLatestReleased && (
+      <p>
+        <strong>Latest {prevYear} results:</strong> PRC released the {prevLatestReleased.dates_display} results on{' '}
+        {prevLatestReleased.results_url ? (
+          <a href={prevLatestReleased.results_url} target="_blank" rel="noopener">
+            {fmt(prevLatestReleased.results_released)}
+          </a>
+        ) : (
+          fmt(prevLatestReleased.results_released)
+        )}
+        {' '}— <strong>{prevLatestReleased.passers!.toLocaleString('en-PH')} of {prevLatestReleased.examinees!.toLocaleString('en-PH')} passed ({prevLatestPct}%)</strong>
+        {prevLatestReleased.results_note ? ` — ${prevLatestReleased.results_note}` : ''}. See all{' '}
+        <a href="/board-exam-results-2026/">PRC Board Exam Results {prevYear}</a>.
       </p>
     )}
     {allHeld && <PrcScheduleStatus name={page.shortName} />}
@@ -371,19 +409,19 @@ const faqs = [
     </table>
   </div>
   <p>
-    Looking for another profession? See the complete
-    <a href="/prc-board-exam-schedule/">PRC Board Exam Schedule {year}</a> — all {prcRules.exams.length}
+    Looking for another profession? See the complete{' '}
+    <a href="/prc-board-exam-schedule/">PRC Board Exam Schedule {year}</a> — all {prcRules.exams.length}{' '}
     licensure exams, searchable, with the same filing windows and result targets.
   </p>
 
   <h2>Passing Score for the {page.examName}</h2>
   <p>
-    {page.passing.text}
+    {page.passing.text}{' '}
     Source: <a href={page.passing.cite.url} target="_blank" rel="noopener">{page.passing.cite.label}</a>.
   </p>
   <h3>What the exam covers</h3>
   <p>
-    {page.parts.text}
+    {page.parts.text}{' '}
     Source: <a href={page.parts.cite.url} target="_blank" rel="noopener">{page.parts.cite.label}</a>.
   </p>
 
@@ -413,13 +451,31 @@ const faqs = [
 
   <h2>{page.headingName} Results {year}: When and Where They Come Out</h2>
   <p>
-    PRC's target release dates are <Fragment set:html={targetsHtml} />.
+    PRC's {year} target release dates are <Fragment set:html={targetsHtml} />.
     {released.length > 0 &&
       released.map((r) => ` The ${r.dates_display} results were released on ${fmt(r.results_released)}.`)}
     {' '}Targets are printed in the resolution — the actual release can land a few days either side and is
-    announced only by PRC. AyTool does not host exam results or lists of passers; passing rates for every {year} release
-    are compared on the <a href="/board-exam-results-2026/">PRC Board Exam Results {year}</a> page.
+    announced only by PRC. AyTool does not host exam results or lists of passers; passing rates for every {prevYear}{' '}
+    release are compared on the <a href="/board-exam-results-2026/">PRC Board Exam Results {prevYear}</a> page.
   </p>
+  {prevReleased.length > 0 && (
+    <p>
+      <strong>{prevYear} official releases:</strong>{' '}
+      {prevReleased.map((r, i) => (
+        <Fragment>
+          {i > 0 && '; '}
+          {r.dates_display} — released{' '}
+          {r.results_url ? (
+            <a href={r.results_url} target="_blank" rel="noopener">{fmt(r.results_released)}</a>
+          ) : (
+            fmt(r.results_released)
+          )}{' '}
+          ({r.passers!.toLocaleString('en-PH')} of {r.examinees!.toLocaleString('en-PH')} passed, {passPct(r)}%
+          {r.results_note ? `; ${r.results_note}` : ''})
+        </Fragment>
+      ))}.
+    </p>
+  )}
   <ol>
     <li><strong>prc.gov.ph</strong> — the official list of passers and the top 10, posted as a news release on <a href="https://www.prc.gov.ph/" target="_blank" rel="noopener">prc.gov.ph</a> and on PRC's official Facebook page.</li>
     <li><strong>Verification of Rating</strong> — your own scores per subject, through LERIS at <a href="https://online.prc.gov.ph/" target="_blank" rel="noopener">online.prc.gov.ph</a> once PRC opens the service for that exam.</li>
@@ -430,30 +486,31 @@ const faqs = [
     <Fragment>
       <h2>Retakes</h2>
       <p>
-        {page.retake.text}
+        {page.retake.text}{' '}
         Source: <a href={page.retake.cite.url} target="_blank" rel="noopener">{page.retake.cite.label}</a>.
       </p>
     </Fragment>
   )}
 
-  <h2>{page.headingName} {nextYear} Schedule: Official Source Status</h2>
-  {!allHeld && <PrcScheduleStatus name={page.shortName} />}
-  <p>
-    The {year} dates above are reference for that year only. Check
-    <a href={scheduleStatus.announcements_url}>PRC announcements</a> for the new calendar and any
-    later changes. A previous year's month, filing window or publication date does not confirm
-    {nextYear}'s schedule. We add dates and calendar events after verifying the official source.
-    For the status across professions, see the
-    <a href="/prc-board-exam-schedule/#schedule-2027">PRC {nextYear} calendar status</a>.
-  </p>
+  {allHeld && (
+    <Fragment>
+      <h2>{page.headingName} {nextYear} Schedule: Official Source Status</h2>
+      <p>
+        The {year} dates above are reference for that year only. Check{' '}
+        <a href={scheduleStatus.announcements_url}>PRC announcements</a> for the new calendar and any
+        later changes. We add dates and calendar events after verifying the official source.
+      </p>
+    </Fragment>
+  )}
 
   <h2>Official Source</h2>
   <p>
-    <a href={meta.official_source_url} target="_blank" rel="noopener">{meta.official_source_label}</a>
-    — Resolution No. 2113, Series of 2025, signed October 23, 2025. Last verified
+    <a href={meta.official_source_url} target="_blank" rel="noopener">{meta.official_source_label}</a>{' '}
+    and <a href={res2270Pdf} target="_blank" rel="noopener">PRC Resolution No. 2270, Series of 2026 (PDF)</a>,
+    signed November 24, 2026. Last verified{' '}
     {new Date(meta.last_verified + 'T00:00:00').toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}.
     The exam is administered by PRC's <strong>{page.board}</strong>. Apply, verify results and process
-    your license only on the official <a href="https://www.prc.gov.ph/" target="_blank" rel="noopener">PRC website</a>
+    your license only on the official <a href="https://www.prc.gov.ph/" target="_blank" rel="noopener">PRC website</a>{' '}
     and LERIS portal — AyTool is independent, does not host exam results, and cannot process applications.
   </p>
 </ToolPageLayout>

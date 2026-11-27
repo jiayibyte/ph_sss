@@ -3,6 +3,8 @@ import { linkedOfficialSources, pageEvidence } from './pageEvidence';
 import sss from '../data/sss/2026.json';
 import holidays from '../data/holidays/2026.json';
 import holidays2027 from '../data/holidays/2027.json';
+import prc2026 from '../data/prc/2026.json';
+import prc2027 from '../data/prc/2027.json';
 
 describe('public source records', () => {
   it('accepts actual primary-source hosts and does not infer review dates from links', () => {
@@ -16,9 +18,12 @@ describe('public source records', () => {
     expect(record.checkedOn).toBe(sss.meta.last_verified);
     expect(record.url).toBe(sss.meta.official_source_url);
   });
-  it('uses the year actually shown by holiday and pay guides', () => {
+  it('uses the year actually shown by holiday, pay, and PRC guides', () => {
     expect(pageEvidence('/philippine-holidays/')[0].url).toBe(holidays2027.meta.official_source_url);
     expect(pageEvidence('/holiday-pay-calculator/')[0].url).toBe(holidays.meta.official_source_url);
+    expect(pageEvidence('/prc-board-exam-schedule/')[0].url).toBe(prc2027.meta.official_source_url);
+    expect(pageEvidence('/let-board-exam-schedule/')[0].url).toBe(prc2027.meta.official_source_url);
+    expect(pageEvidence('/board-exam-results-2026/')[0].url).toBe(prc2026.meta.official_source_url);
   });
   it('does not repeat a dataset source as an undated body reference', () => {
     const records = pageEvidence('/sss-contribution-calculator/', `<a href="${sss.meta.official_source_url}">SSS table</a>`);

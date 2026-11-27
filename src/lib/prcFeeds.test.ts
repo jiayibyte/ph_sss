@@ -16,8 +16,7 @@ describe('PRC calendar feeds', () => {
   });
 
   it('read every year file on disk', () => {
-    expect(PRC_YEARS.map((r) => r.year)).toContain(2026);
-    expect(PRC_YEARS.map((r) => r.year)).toEqual([...PRC_YEARS.map((r) => r.year)].sort());
+    expect(PRC_YEARS.map((r) => r.year)).toEqual([2026, 2027]);
   });
 
   it('are well-formed subscribable calendars for every feed', () => {
@@ -39,17 +38,28 @@ describe('PRC calendar feeds', () => {
     expect(ics).toContain('UID:nurses-pnle-2nd-exam-2026-results@aytool.com');
     expect(ics).toContain('DTSTART;VALUE=DATE:20260918');
     expect(ics.replace(/\r\n /g, '')).toContain('28\\,652 of 37\\,359 passed (76.69%)');
-    // psychometrician page uses only the Psychometricians row of the psychology group
+    // 2027 PNLE rounds (May 17–18 & Nov 20–21, 2027)
+    expect(ics).toContain('UID:nurses-pnle-2027-exam@aytool.com');
+    expect(ics).toContain('DTSTART;VALUE=DATE:20270517');
+    expect(ics).toContain('UID:nurses-pnle-2nd-exam-2027-exam@aytool.com');
+    expect(ics).toContain('DTSTART;VALUE=DATE:20271120');
+    // LET feed carries both Sep 2026 released results (Nov 25) and Mar 2027 exam + deadline
+    const letIcs = feedIcs(findFeed('let'));
+    expect(letIcs).toContain('DTSTART;VALUE=DATE:20261125');
+    expect(letIcs.replace(/\r\n /g, '')).toContain('95\\,665 of 132\\,211 passed (72.36%)');
+    expect(letIcs).toContain('DTSTART;VALUE=DATE:20270201');
+    expect(letIcs).toContain('DTSTART;VALUE=DATE:20270321');
+    // psychometrician page uses only the Psychometricians row of the psychology group across all years
     const psych = feedRows(findFeed('psychometrician'));
-    expect(psych.map((r) => r.exam.exam)).toEqual(['Psychometricians']);
+    expect(psych.map((r) => `${r.rules.year}:${r.exam.exam}`)).toEqual(['2026:Psychometricians', '2027:Psychometricians']);
   });
 
   it('resolve the newest year strictly and older years leniently', () => {
     const feed = findFeed('nursing');
     const older = { ...prc, year: 2025, exams: [] } as unknown as PrcRules;
     expect(feedRows(feed, [older, prc]).every((r) => r.rules.year === 2026)).toBe(true);
-    const newer = { ...prc, year: 2027, exams: [] } as unknown as PrcRules;
-    expect(() => feedRows(feed, [prc, newer])).toThrow(/2027\.json/);
+    const newer = { ...prc, year: 2028, exams: [] } as unknown as PrcRules;
+    expect(() => feedRows(feed, [prc, newer])).toThrow(/2028\.json/);
   });
 
   it('build webcal and Google Calendar subscribe links', () => {
@@ -65,20 +75,20 @@ describe('PRC calendar feeds', () => {
 describe('all-rounds-held titles on profession pages', () => {
   it('fit in 65 characters for every page', () => {
     for (const p of PROFESSION_PAGES) {
-      const t = heldTitle(p, 2026);
+      const t = heldTitle(p, 2027);
       expect(t.length, `${p.slug}: ${t}`).toBeLessThanOrEqual(65);
       expect(t, p.slug).not.toMatch(/\{\w+\}/);
     }
   });
 
   it('name next year only as a status, never as a schedule the page does not have', () => {
-    // No src/data/prc/2027.json yet: a title reading "<exam> 2027 Schedule" would promise dates that are not on the page.
+    // No src/data/prc/2028.json yet: a title reading "<exam> 2028 Schedule" would promise dates that are not on the page.
     for (const p of PROFESSION_PAGES) {
-      for (const t of [heldTitle(p, 2026), heldH1(p, 2026)]) {
-        expect(t, p.slug).toMatch(/2026 Results/);
-        expect(t, p.slug).toMatch(/2027 (Schedule )?Status/);
-        expect(t, p.slug).not.toMatch(/2027 Schedule(?! Status)/);
-        expect(t, p.slug).not.toMatch(/2027 (Exam )?Dates/);
+      for (const t of [heldTitle(p, 2027), heldH1(p, 2027)]) {
+        expect(t, p.slug).toMatch(/2027 Results/);
+        expect(t, p.slug).toMatch(/2028 (Schedule )?Status/);
+        expect(t, p.slug).not.toMatch(/2028 Schedule(?! Status)/);
+        expect(t, p.slug).not.toMatch(/2028 (Exam )?Dates/);
       }
     }
   });

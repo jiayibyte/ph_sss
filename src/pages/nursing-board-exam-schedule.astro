@@ -3,24 +3,33 @@ import ToolPageLayout from '../layouts/ToolPageLayout.astro';
 import PrcSubscribe from '../components/PrcSubscribe.astro';
 import PrcScheduleStatus from '../components/PrcScheduleStatus.astro';
 import scheduleStatus from '../data/prc/next-schedule-status.json';
-import prcRules from '../data/prc/2026.json';
+import prcRules from '../data/prc/2027.json';
+import prc2026 from '../data/prc/2026.json';
 import { PRC_PROFESSIONS, resolveGroup, scheduleSentence } from '../lib/prcProfessions';
 import type { PrcExamEntry, PrcRules } from '../lib/rules/types';
 import { SITE } from '../../site.config';
-import { educationEvents } from '../lib/prcCalendar';
+import { educationEvents, icsPath, lastExamDate } from '../lib/prcCalendar';
 import { todayInManila } from '../lib/today.mjs';
 import pnleHistory from '../data/prc/pnle-history.json';
 import { upcomingExams } from '../lib/prcUpcoming';
 
 const meta = prcRules.meta;
+const year = prcRules.year;
+const nextYear = year + 1;
+const res2270Pdf =
+  'https://www.prc.gov.ph/sites/default/files/2026-2270%20Schedule%20of%20Licensure%20Examinations%20for%20the%20Year%202027.pdf';
+
 const byName = new Map((prcRules.exams as PrcExamEntry[]).map((e) => [e.exam, e]));
 const nursing = PRC_PROFESSIONS.find((g) => g.id === 'nursing');
 if (!nursing) throw new Error('PRC_PROFESSIONS no longer has a "nursing" group.');
-const rounds = resolveGroup(nursing, byName, prcRules.year);
+const rounds = resolveGroup(nursing, byName, year);
 const [first, second] = rounds;
 
-/* Every date on this page comes from the PRC rule JSON — next year's
-   resolution updates the copy without anyone re-typing a date. */
+const byName2026 = new Map((prc2026.exams as PrcExamEntry[]).map((e) => [e.exam, e]));
+const prevRounds = resolveGroup(nursing, byName2026, prc2026.year);
+const [prevFirst, prevSecond] = prevRounds;
+
+/* Every date on this page comes from the PRC rule JSON. */
 const fmt = (d: string | null | undefined): string =>
   d
     ? new Date(d + 'T00:00:00').toLocaleDateString('en-PH', {
@@ -30,19 +39,13 @@ const fmt = (d: string | null | undefined): string =>
       })
     : 'to be announced';
 
-const nextYear = prcRules.year + 1;
-/* PRC published the Aug–Sep 2026 results on 2026-09-18; the date lives in the
-   rule JSON (`results_released`) so this page and the PRC table cannot disagree.
-   The status copy below is written for "both rounds done" — the guard makes the
-   build fail loudly when the data rolls over to a year whose rounds are ahead. */
-if (!second.results_released) {
-  throw new Error(
-    'nursing page copy assumes the second PNLE round has results_released set in src/data/prc/<year>.json; ' +
-      'rewrite the status paragraph and FAQs before rolling over to a year whose rounds are still ahead.',
-  );
-}
-const released = fmt(second.results_released);
-const firstReleased = fmt(first.results_released ?? first.results_target);
+const today = todayInManila();
+const upcoming = rounds.filter((r) => lastExamDate(r) >= today);
+const next = upcoming[0];
+const inProgress = next ? next.first_date < today : false;
+const allHeld = !next;
+const filingNotYetOpen = !!(next?.application_start && next.application_start > today);
+const filingOpen = !!(next?.application_deadline && !filingNotYetOpen && next.application_deadline >= today);
 
 /* PNLE results history (src/data/prc/pnle-history.json — every row from a PRC press release). */
 const historyRounds = pnleHistory.rounds;
@@ -56,60 +59,57 @@ const workingDays = heldRounds.map((r) => r.working_days_to_results as number);
 const recent = heldRounds.slice(-4).reverse();
 const historyFrom = heldRounds[0]!.round.split(' ').at(-1);
 const historyTo = heldRounds.at(-1)!.round.split(' ').at(-1);
-/* EducationEvent markup for any upcoming round (none while both 2026 rounds are past). */
+
 const eventSchema = educationEvents(
-  prcRules as PrcRules,
+  prcRules as unknown as PrcRules,
   rounds,
   `${SITE.url}/nursing-board-exam-schedule/`,
-  todayInManila(),
+  today,
 );
-/* Unpublished dates must not become a precise countdown or a month-specific promise. */
+
 const monthOf = (d: string): string => new Date(d + 'T00:00:00').toLocaleDateString('en-PH', { month: 'long' });
 const firstMonth = monthOf(first.first_date);
 const secondMonth = monthOf(second.first_date);
-const today = todayInManila();
 const checkedLabel = fmt(scheduleStatus.checked_on);
-const checkedShort = new Date(scheduleStatus.checked_on + 'T00:00:00').toLocaleDateString('en-PH', {
-  month: 'short',
-  day: 'numeric',
-  year: 'numeric',
-});
-/* The title, H1 and description say what this page holds: a dated status for next year,
-   the requirements, and the finished year's dates and results. Until PRC's calendar is
-   verified and added to src/data/prc/, there are no PNLE dates for next year to show.
-   "PNLE February 2027 Schedule & Filing Dates" (live from 2026-10-08) and its successor
-   "PNLE 2027 Schedule: Exam Dates, Filing…" both promised searchers an answer the page
-   did not have — the pattern Google's people-first guidance warns about. This page was
-   about 55% of the site's Google impressions, and the first of those titles was on it
-   when the site's Google visibility collapsed on 2026-11-02. */
-const description = `As of ${checkedShort}, PRC has not posted the PNLE ${nextYear} schedule. Our dated source check, the documents to prepare, LERIS steps and the ${prcRules.year} dates and results.`;
+
+const title = allHeld
+  ? `PNLE ${year} Results & ${nextYear} Schedule Status – Nursing`
+  : `PNLE ${year} Schedule – Nursing Board Exam Dates, Filing & Results`;
+if (title.length > 65) throw new Error(`nursing page title is ${title.length} chars (max 65): ${title}`);
+
+const description = allHeld
+  ? `All ${year} PNLE rounds are done. Check ${year} nursing results, 2019–${historyTo} pass rates, requirements and ${nextYear} schedule status.`
+  : `Official PNLE ${year} schedule (PRC Res. 2270, s. 2026): ${first.dates_display.replace(`, ${year}`, '')} & ${second.dates_display}. Filing windows, LERIS steps, requirements and ${historyFrom}–${historyTo} pass rates.`;
 if (description.length > 158) throw new Error(`nursing page description is ${description.length} chars (max 158): ${description}`);
-const title = `PNLE ${nextYear} Schedule Status, Requirements & ${prcRules.year} Results`;
-/* Links from the cluster's strongest page to the exam pages whose rounds are next. */
-const otherExams = upcomingExams(prcRules.exams as PrcExamEntry[], today, 45)
+
+/* Links from the nursing page to upcoming exam guides across late 2026 and 2027. */
+const otherExams = upcomingExams(
+  [...(prc2026.exams as PrcExamEntry[]), ...(prcRules.exams as PrcExamEntry[])],
+  today,
+  45,
+)
   .filter((u) => u.href && u.href !== '/nursing-board-exam-schedule/')
   .slice(0, 5)
   .map((u, i, all) => ({
     ...u,
     text: `(${u.entry.dates_display.replace(/, \d{4}.*$/, '')}${u.inProgress ? ', under way' : ''})${i < all.length - 1 ? ',' : '.'}`,
   }));
-if (title.length > 65) throw new Error(`nursing page title is ${title.length} chars (max 65): ${title}`);
 
 const datasetSchema = {
   '@context': 'https://schema.org',
   '@type': 'Dataset',
-  name: 'Nursing Board Exam Schedule 2026 (PNLE)',
-  description: `PNLE ${prcRules.year} schedule per PRC Resolution No. 2113, s. 2025: exam dates, application windows and target result dates for both rounds.`,
+  name: `Nursing Board Exam Schedule ${year} (PNLE)`,
+  description: `PNLE ${year} schedule per PRC Resolution No. 2270, s. 2026: exam dates, application windows and target result dates for both rounds.`,
   url: `${SITE.url}/nursing-board-exam-schedule/`,
   creator: { '@type': 'Organization', name: 'Professional Regulation Commission (source data)' },
   isBasedOn: meta.official_source_url,
   dateModified: meta.last_verified,
-  keywords: ['PNLE', 'nursing board exam schedule 2026', 'PRC', 'Philippines'],
+  keywords: ['PNLE', `nursing board exam schedule ${year}`, 'PRC', 'Philippines'],
   distribution: [
     {
       '@type': 'DataDownload',
       encodingFormat: 'application/json',
-      contentUrl: `${SITE.url}/data/prc-board-exam-schedule-2026.json`,
+      contentUrl: `${SITE.url}/data/prc-board-exam-schedule-${year}.json`,
     },
   ],
   temporalCoverage: `${meta.effective_from}/${meta.effective_to}`,
@@ -117,24 +117,35 @@ const datasetSchema = {
   isPartOf: `${SITE.url}/prc-board-exam-schedule/`,
 };
 
-/* One question per thing a reader can actually learn here. Until 2026-11-10 seven
-   entries ("How many days before the PNLE 2027?", "Is there a February 2027 PNLE?",
-   "Is there a PNLE in May 2027?", "When is the August 2027 PNLE?" …) rephrased the
-   same search query and each answered "unconfirmed": seven promises, no answer.
-   They are now three (the next round, the months, the release date) plus the
-   Tagalog wording of the first. */
+const filingSentence = (r: PrcExamEntry): string => {
+  if (!r.application_deadline) return '';
+  if (r.application_start && r.application_start > today) {
+    return `Filing through LERIS opens ${fmt(r.application_start)} and closes ${fmt(r.application_deadline)}.`;
+  }
+  if (r.application_deadline >= today) {
+    return `Filing through LERIS is open until ${fmt(r.application_deadline)}.`;
+  }
+  return `The LERIS filing window closed on ${fmt(r.application_deadline)}.`;
+};
+
 const faqs = [
   {
     q: 'When is the next PNLE?',
-    a: `Both ${prcRules.year} rounds (${first.dates_display} and ${second.dates_display}) have been held. We did not locate an official ${nextYear} PNLE schedule in our source review on ${checkedLabel}. The February/August dates from ${prcRules.year} are historical reference, not confirmation of the next exam.`,
+    a: next
+      ? `The next Philippine Nurse Licensure Examination (PNLE) is on ${next.dates_display} (PRC Resolution No. 2270, s. 2026). ${filingSentence(next)} PRC's target results date is ${fmt(next.results_target)}.`
+      : `Both ${year} PNLE rounds (${first.dates_display} and ${second.dates_display}) have been held. Check prc.gov.ph for the ${nextYear} calendar announcement.`,
   },
   {
-    q: 'When is the nursing board exam in 2026?',
-    a: `The Philippine Nurse Licensure Examination (PNLE) had two rounds in 2026: ${scheduleSentence(rounds)} Both rounds ran for two days each and have now been held.`,
+    q: `When is the nursing board exam in ${year}?`,
+    a: `The Philippine Nurse Licensure Examination (PNLE) has two rounds in ${year} under PRC Resolution No. 2270, s. 2026: ${scheduleSentence(rounds)} Both rounds run for two days each, returning to the traditional May and November cycle.`,
   },
   {
-    q: 'When were the PNLE August 2026 results released?',
-    a: `On ${released} — the target date printed in Resolution No. 2113, s. 2025, and five working days after the rescheduled September 11–12 sittings. 28,652 of 37,359 examinees passed (76.69%); 21 results were withheld pending PRC's determination of the examinees' liabilities. The list of passers is on prc.gov.ph, and per-subject ratings are in LERIS once PRC opens verification for the exam.`,
+    q: `Is the PNLE ${year} in February and August, or May and November?`,
+    a: `May and November. Under PRC Resolution No. 2270, s. 2026 (signed November 24, 2026), PRC moved the PNLE back to ${first.dates_display} and ${second.dates_display} after running it in February and August in 2026.`,
+  },
+  {
+    q: `When will the PNLE ${year} results be released?`,
+    a: `PRC's target release dates are ${fmt(first.results_target)} for the ${first.dates_display} exam and ${fmt(second.results_target)} for the ${second.dates_display} exam. Targets are upper bounds printed in Resolution No. 2270, s. 2026; across ${historyFrom}–${historyTo}, actual releases have arrived ${Math.min(...workingDays)} to ${Math.max(...workingDays)} working days after the exam.`,
   },
   {
     q: 'How do I apply for the PNLE?',
@@ -142,39 +153,27 @@ const faqs = [
   },
   {
     q: 'How many times a year is the PNLE given?',
-    a: `Twice. In ${prcRules.year} the rounds were ${first.dates_display} and ${second.dates_display}, so a candidate who misses the first filing window can target the second round.`,
+    a: `Twice. In ${year} the rounds are ${first.dates_display} and ${second.dates_display}, so a candidate who misses the first filing window can target the second round.`,
   },
   {
     q: 'What happens if I fail the PNLE three times?',
     a: 'The current PRC nursing documentary checklist does not list a three-failure refresher requirement; RA 9173 Section 15 sets the passing and conditional-retake rules. Follow the instructions for your application in LERIS and ask PRC about your individual case. Do not apply another profession’s refresher rule to nursing.',
   },
   {
-    q: 'Was the August 2026 PNLE rescheduled?',
-    a: `Partly. PRC cancelled the August 29–30, 2026 NLE in Region III (San Fernando, Pampanga and Cabanatuan, Nueva Ecija testing centers) because of regionwide flooding and moved it to September 11–12, 2026, and cancelled the second exam day (August 30) in all Metro Manila testing centers because of PAGASA heavy-rainfall warnings, moving it to September 12, 2026. Other testing centers took the exam as scheduled. The results for the whole round were still released on the original target date, ${released}.`,
-  },
-  {
-    q: `When is the PNLE ${nextYear} schedule release date?`,
-    a: `We did not locate a confirmed release date in the PRC sources reviewed on ${checkedLabel}. PRC posted its ${prcRules.year} calendar on November 17, 2025, but that historical date does not establish when the ${nextYear} calendar will be published. Use the PRC website for the announcement.`,
-  },
-  {
-    q: `Will the PNLE ${nextYear} be in ${firstMonth} and ${secondMonth}, or May and November?`,
-    a: `Neither is official. The ${prcRules.year} calendar used ${firstMonth} and ${secondMonth} (${first.dates_display} and ${second.dates_display}); from 2019 to 2025 the usual months were May and November. As of ${checkedLabel} PRC had not posted a ${nextYear} calendar, so no ${nextYear} month, exam date or filing window can be treated as confirmed, whichever pattern a post or a review center assumes.`,
-  },
-  {
-    q: 'Is Cabanatuan a PNLE testing center?',
-    a: `It was in ${prcRules.year}: PRC's August 2026 advisory named San Fernando, Pampanga and Cabanatuan, Nueva Ecija as the Region III testing centers for the NLE. PRC fixes the testing centers for each round in the schedule resolution and the program of examination, so the ${nextYear} list arrives with the ${nextYear} calendar — check the centers offered in LERIS when you file.`,
+    q: `Is Cabanatuan a PNLE ${year} testing center?`,
+    a: `For the second round, yes. PRC Resolution No. 2270, s. 2026 lists Cabanatuan among the 25 testing centers for the ${second.dates_display} PNLE, while it is not listed among the 21 testing centers for the ${first.dates_display} sitting. Check LERIS when you file in case PRC adds or amends centers.`,
   },
   {
     q: 'What months is the PNLE given?',
-    a: `In ${prcRules.year} the PNLE was given in February and August (PRC Resolution No. 2113, s. 2025 — the resolution states no reason for the change). From 2019 to 2025 it was given in May and November, with two exceptions: both 2020 rounds were postponed for COVID-19 and never held, and the 2021 rounds were July and November. The ${nextYear} months are not yet official.`,
+    a: `In ${year} the PNLE is given in ${firstMonth} and ${secondMonth} (PRC Resolution No. 2270, s. 2026), returning to its 2019–2025 May/November schedule after a one-year shift to February and August in 2026. The only earlier exceptions were 2020 (both rounds postponed for COVID-19) and 2021 (July and November).`,
   },
   {
     q: 'What is the PNLE passing rate?',
-    a: `Recent rounds: ${recent.map((r) => `${r.round} ${pct(r.pass_rate)} (${num(r.passers)} of ${num(r.examinees)})`).join('; ')}. Across ${historyFrom}–${historyTo} the pass rate ranged from ${pct(lowest.pass_rate)} (${lowest.round}) to ${pct(highest.pass_rate)} (${highest.round}); the larger November cohorts have posted the higher rates. Counts are from PRC's press releases.`,
+    a: `Recent rounds: ${recent.map((r) => `${r.round} ${pct(r.pass_rate)} (${num(r.passers)} of ${num(r.examinees)})`).join('; ')}. Across ${historyFrom}–${historyTo} the pass rate ranged from ${pct(lowest.pass_rate)} (${lowest.round}) to ${pct(highest.pass_rate)} (${highest.round}); the larger second-half cohorts have posted the higher rates. Counts are from PRC's press releases.`,
   },
   {
     q: 'How many days after the exam does PRC release PNLE results?',
-    a: `Between ${Math.min(...workingDays)} and ${Math.max(...workingDays)} working days over ${historyFrom}–${historyTo}. Both ${prcRules.year} rounds came out in five working days: ${first.dates_display} on ${firstReleased} and ${second.dates_display} on ${released}. The resolution's printed target is an upper bound, not the usual timing.`,
+    a: `Between ${Math.min(...workingDays)} and ${Math.max(...workingDays)} working days over ${historyFrom}–${historyTo}. Both 2026 rounds came out in five working days: ${prevFirst.dates_display} on ${fmt(prevFirst.results_released)} and ${prevSecond.dates_display} on ${fmt(prevSecond.results_released)}.`,
   },
   {
     q: 'What are the requirements for the nursing board exam?',
@@ -182,19 +181,17 @@ const faqs = [
   },
   {
     q: 'Is this schedule official?',
-    a: `The ${prcRules.year} dates come from PRC Resolution No. 2113, s. 2025 and later PRC advisories. The ${nextYear} exam dates and filing windows remain unconfirmed in this guide following our ${checkedLabel} source review. AyTool is an independent summary; the official calendar and later PRC notices take precedence.`,
+    a: `The ${year} dates are transcribed from PRC Resolution No. 2270, s. 2026 (signed November 24, 2026). AyTool is an independent summary; the official calendar and any later PRC advisories take precedence.`,
   },
   {
-    q: 'Kailan ang PNLE 2026?',
-    a: `The Philippine Nurse Licensure Examination had two rounds in ${prcRules.year}: ${scheduleSentence(rounds)} Each round was a two-day exam, and both are done.`,
+    q: `Kailan ang PNLE ${year}?`,
+    a: `May dalawang PNLE round sa ${year} ayon sa PRC Resolution No. 2270, s. 2026: ${scheduleSentence(rounds)} Bumalik ito sa May at November matapos ang February/August schedule noong 2026.`,
   },
   {
     q: 'Kailan ang susunod na PNLE?',
-    a: `Tapos na ang dalawang PNLE round sa ${prcRules.year}. Sa source check namin noong ${checkedLabel}, wala pa kaming nakitang opisyal na ${nextYear} schedule. Hindi pa kumpirmado sa guide na ito ang exam dates at filing window; tingnan ang prc.gov.ph para sa bagong announcement.`,
-  },
-  {
-    q: 'Kailan lalabas ang result ng PNLE 2026?',
-    a: `Lumabas na. PRC released the ${second.dates_display} exam results on ${released}, its target date — 28,652 of 37,359 passed (76.69%). The ${first.dates_display} round's results came out on ${firstReleased} — 3,611 of 8,162 passed (44.24%). Check prc.gov.ph for the official list and LERIS for your ratings.`,
+    a: next
+      ? `Ang susunod na PNLE ay sa ${next.dates_display}. ${filingSentence(next)} Ang target release date ng resulta ay ${fmt(next.results_target)}.`
+      : `Tapos na ang dalawang PNLE round sa ${year}. Tingnan ang prc.gov.ph para sa opisyal na ${nextYear} schedule.`,
   },
 ];
 ---
@@ -203,7 +200,7 @@ const faqs = [
   title={title}
   description={description}
   path="/nursing-board-exam-schedule/"
-  h1={`PNLE ${nextYear} Schedule Status, Requirements and ${prcRules.year} Results`}
+  h1={allHeld ? `PNLE ${year} Results & ${nextYear} Schedule Status` : `Nursing Board Exam (PNLE) Schedule ${year}`}
   faqs={faqs}
   related={['prc', 'letSchedule', 'criminologySchedule', 'physicianSchedule']}
   isApp={false}
@@ -220,62 +217,39 @@ const faqs = [
   }]}
 >
   <Fragment slot="answer">
-    <p>
-      <strong>PRC has not posted the PNLE {nextYear} schedule as of {checkedLabel}.</strong>
-      {' '}No {nextYear} exam date, filing window or testing center is official yet, whichever
-      months a post or a review center assumes. Below: what our source check covered, the
-      documents you can prepare now, and the completed {prcRules.year} rounds and results.
-    </p>
-    <PrcScheduleStatus name="PNLE" />
+    {next ? (
+      <p>
+        The official {year} <strong>Philippine Nurse Licensure Examination (PNLE)</strong> schedule under{' '}
+        <strong>PRC Resolution No. 2270, s. 2026</strong> (signed November 24, 2026) returns to{' '}
+        <strong>{firstMonth} and {secondMonth}</strong>: <strong>{first.dates_display}</strong> (filing{' '}
+        {fmt(first.application_start)} to {fmt(first.application_deadline)}) and{' '}
+        <strong>{second.dates_display}</strong> (filing {fmt(second.application_start)} to{' '}
+        {fmt(second.application_deadline)}).{' '}
+        <strong>{inProgress ? 'Under way now' : 'Next round'}: {next.dates_display}</strong> —{' '}
+        {filingNotYetOpen
+          ? `filing opens ${fmt(next.application_start)} and closes ${fmt(next.application_deadline)}.`
+          : filingOpen
+            ? `filing is open until ${fmt(next.application_deadline)}.`
+            : `filing closed ${fmt(next.application_deadline)}.`}{' '}
+        Target results date: {fmt(next.results_target)}.
+      </p>
+    ) : (
+      <p>
+        <strong>Both {year} PNLE rounds have been held</strong> ({first.dates_display} and {second.dates_display}).
+        Check PRC announcements for the {nextYear} schedule.
+      </p>
+    )}
+    {allHeld && <PrcScheduleStatus name="PNLE" />}
+    <PrcSubscribe slug="nursing" name="PNLE" nextYear={nextYear} upcoming={!allHeld} />
     <nav class="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold" aria-label="PNLE quick links">
-      <a href="#pnle-2027">2027 date and filing status</a>
+      <a href="#pnle-2027">{year} exam dates &amp; deadlines</a>
       <a href="#pnle-requirements">Documents to prepare</a>
       <a href="#how-to-apply-for-the-pnle-leris">LERIS application steps</a>
-      <a href="#pnle-2026-exam-dates-and-deadlines">2026 dates and results</a>
+      <a href="#pnle-results-history-2019-2026-pass-rates-exam-months-and-re">2019–2026 pass rates</a>
     </nav>
   </Fragment>
 
-  <h2 id="pnle-2027">PNLE {nextYear} Schedule and Filing Status</h2>
-  <div class="table-scroll">
-    <table>
-      <caption>PNLE {nextYear}: status at our {checkedLabel} source review</caption>
-      <thead><tr><th>What you need</th><th>{nextYear} status in this guide</th><th>Where to confirm</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Exam dates and months</th><td>Not verified; February and August are not confirmed</td><td><a href={scheduleStatus.announcements_url}>PRC schedule announcement</a></td></tr>
-        <tr><th scope="row">Filing opening and deadline</th><td>Not verified; do not reuse the {prcRules.year} window</td><td><a href="https://online.prc.gov.ph/">LERIS and the new PRC calendar</a></td></tr>
-        <tr><th scope="row">Testing centers</th><td>Not verified for {nextYear}</td><td>The program of examination and LERIS</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p>
-    The official {prcRules.year} calendar used {firstMonth} and {secondMonth}, following an older
-    May/November cycle. A previous year's pattern does not establish {nextYear}'s dates. PRC's
-    {' '}<a href={scheduleStatus.previous_release_url}>November 17, 2025 announcement</a> is a
-    historical publication date, not a promised release day for the {nextYear} schedule.
-  </p>
-  <PrcSubscribe slug="nursing" name="PNLE" nextYear={nextYear} />
-
-  <h2 id="pnle-requirements">PNLE Requirements: Documents to Prepare Before Filing</h2>
-  <p>
-    PRC's <a href={scheduleStatus.requirements_url} target="_blank" rel="noopener">nursing first-timer checklist</a>,
-    reviewed on {checkedLabel}, lists the following documents. Preparing them does not mean the
-    {nextYear} filing window is open.
-  </p>
-  <ul>
-    <li>PSA birth certificate.</li>
-    <li>PSA marriage certificate or contract for married female applicants, as listed by PRC.</li>
-    <li>Transcript of records with scanned picture and the remark required for board examination purposes.</li>
-    <li>Notarized Certificate of Undertaking signed by the Dean and Registrar.</li>
-  </ul>
-  <p>
-    Examination fees apply; follow the amount and instructions shown for your application in
-    <a href="https://online.prc.gov.ph/" target="_blank" rel="noopener">LERIS</a>.
-    Eligibility is governed by <a href={scheduleStatus.nursing_law_url} target="_blank" rel="noopener">RA 9173, Section 13</a>:
-    the nursing-degree, good-character and citizenship or reciprocity conditions must be met.
-    Ask PRC about foreign qualifications or other individual circumstances.
-  </p>
-
-  <h2>PNLE {prcRules.year} Exam Dates and Deadlines</h2>
+  <h2 id="pnle-2027">PNLE {year} Exam Dates and Deadlines</h2>
   <div class="table-scroll">
     <table>
       <thead>
@@ -293,6 +267,11 @@ const faqs = [
               <td>{i + 1}</td>
               <td>
                 <strong>{r.dates_display}</strong>
+                {lastExamDate(r) >= today && (
+                  <div class="text-xs">
+                    <a href={icsPath(year, r)}>Add to calendar</a>
+                  </div>
+                )}
               </td>
               <td>
                 {fmt(r.application_start)} – {fmt(r.application_deadline)}
@@ -309,8 +288,13 @@ const faqs = [
     </table>
   </div>
   <p>
-    Looking for another profession? See the complete
-    <a href="/prc-board-exam-schedule/">PRC Board Exam Schedule {prcRules.year}</a> — all
+    <strong>Testing centers ({year}):</strong> Resolution No. 2270, s. 2026 lists 21 testing centers for the{' '}
+    {firstMonth} sitting and 25 testing centers for the {secondMonth} sitting (adding Calapan, Pampanga,
+    Cabanatuan and Santiago, Isabela). Verify the active center list inside LERIS when you file.
+  </p>
+  <p>
+    Looking for another profession? See the complete{' '}
+    <a href="/prc-board-exam-schedule/">PRC Board Exam Schedule {year}</a> — all{' '}
     {prcRules.exams.length} licensure exams, searchable, with the same filing windows and result
     targets.{otherExams.length > 0 && (
       <Fragment>
@@ -324,26 +308,23 @@ const faqs = [
     )}
   </p>
 
-  <h2>August 2026 PNLE: Rescheduled Sittings and Results</h2>
+  <h2 id="pnle-requirements">PNLE Requirements: Documents to Prepare Before Filing</h2>
   <p>
-    Two PRC advisories changed the second round for some examinees. On August 28, 2026 PRC
-    cancelled the August 29–30 NLE in <strong>Region III</strong> (San Fernando, Pampanga and
-    Cabanatuan, Nueva Ecija testing centers) because of regionwide flooding and PAGASA heavy
-    rainfall warnings, and on August 30 it set the new Region III dates at
-    <strong>September 11–12, 2026</strong>. The same day PRC cancelled the <strong>second exam
-    day (August 30) in all Metro Manila testing centers</strong> and rescheduled it to
-    <strong>September 12, 2026</strong>. Examinees in every other testing center took the exam on
-    the original dates.
+    PRC's <a href={scheduleStatus.requirements_url} target="_blank" rel="noopener">nursing first-timer checklist</a>,
+    reviewed on {checkedLabel}, lists the following documents:
   </p>
+  <ul>
+    <li>PSA birth certificate.</li>
+    <li>PSA marriage certificate or contract for married female applicants, as listed by PRC.</li>
+    <li>Transcript of records with scanned picture and the remark required for board examination purposes.</li>
+    <li>Notarized Certificate of Undertaking signed by the Dean and Registrar.</li>
+  </ul>
   <p>
-    The make-up sittings did not delay the results. PRC released the
-    <strong>August–September 2026 NLE results on {released}</strong> — the target date printed in
-    the resolution, five working days after the last sitting: <strong>28,652 of 37,359 examinees
-    passed (76.69%)</strong> across 26 testing centers, with 21 results withheld pending PRC’s
-    determination of the examinees’ liabilities. Online registration for the new nurses’
-    Professional ID and Certificate of Registration opens on <strong>October 13, 2026</strong>
-    through LERIS; the oath-taking date and venue are still to be announced on
-    <a href="https://www.prc.gov.ph/" target="_blank" rel="noopener">prc.gov.ph</a>.
+    Examination fees apply; follow the amount and instructions shown for your application in{' '}
+    <a href="https://online.prc.gov.ph/" target="_blank" rel="noopener">LERIS</a>.
+    Eligibility is governed by <a href={scheduleStatus.nursing_law_url} target="_blank" rel="noopener">RA 9173, Section 13</a>:
+    the nursing-degree, good-character and citizenship or reciprocity conditions must be met.
+    Ask PRC about foreign qualifications or other individual circumstances.
   </p>
 
   <h2>How to Apply for the PNLE (LERIS)</h2>
@@ -355,16 +336,16 @@ const faqs = [
     <li>File <strong>within the application window</strong> shown above — late applications are not accepted except in justifiable cases defined by PRC rules.</li>
   </ol>
 
-  <h2>PNLE Results {prcRules.year}: When and Where They Come Out</h2>
+  <h2>PNLE Results {year}: When and Where They Come Out</h2>
   <p>
-    PRC's target release dates were <strong>{fmt(first.results_target)}</strong> for the
-    {first.dates_display} exam and <strong>{fmt(second.results_target)}</strong> for the
-    {second.dates_display} exam. Both came out in five working days: the February round on
-    <strong>{firstReleased}</strong> (3,611 of 8,162 passed, 44.24%) and the August–September round
-    on <strong>{released}</strong> (28,652 of 37,359 passed, 76.69%). Targets are printed in the
-    resolution as an upper bound — the actual release is announced only by PRC. AyTool does not
-    host exam results or lists of passers; see how the PNLE compares with every other {prcRules.year} board exam on the
-    <a href="/board-exam-results-2026/">PRC Board Exam Results {prcRules.year}</a> page.
+    PRC's target release dates for {year} are <strong>{fmt(first.results_target)}</strong> for the{' '}
+    {first.dates_display} exam and <strong>{fmt(second.results_target)}</strong> for the{' '}
+    {second.dates_display} exam. Targets are printed in Resolution No. 2270, s. 2026 as an upper bound —
+    both 2026 rounds came out in five working days ({prevFirst.dates_display} on {fmt(prevFirst.results_released)},
+    3,611 of 8,162 passed, 44.24%; {prevSecond.dates_display} on {fmt(prevSecond.results_released)},
+    28,652 of 37,359 passed, 76.69%). AyTool does not host exam results or lists of passers; see how the PNLE
+    compared with every other 2026 board exam on the{' '}
+    <a href="/board-exam-results-2026/">PRC Board Exam Results 2026</a> page.
   </p>
   <h3>Where the results are published</h3>
   <ol>
@@ -374,14 +355,14 @@ const faqs = [
   </ol>
   <h3>Passing score</h3>
   <p>
-    Under RA 9173 you pass with a <strong>general average of at least 75%</strong> and
+    Under RA 9173 you pass with a <strong>general average of at least 75%</strong> and{' '}
     <strong>no subject rated below 60%</strong>. A general average of 75% or higher with one
     subject below 60% is a conditional result — PRC will indicate the subject to be retaken.
   </p>
   <h3>After you pass</h3>
   <ol>
-    <li>Register through LERIS once PRC opens <strong>online initial registration</strong> for the new nurses — for the August–September 2026 passers it opens on October 13, 2026; bring the system-generated registration form and a valid government ID to your appointment.</li>
-    <li>Attend the <strong>oath-taking</strong> organised by PRC and the Board of Nursing (dates are announced with the results).</li>
+    <li>Register through LERIS once PRC opens <strong>online initial registration</strong> for the new nurses (announced with each results press release); bring the system-generated registration form and a valid government ID to your appointment.</li>
+    <li>Attend the <strong>oath-taking</strong> organised by PRC and the Board of Nursing (dates are announced after results).</li>
     <li>Claim your professional ID and certificate of registration at the PRC office named in your appointment.</li>
   </ol>
 
@@ -389,12 +370,12 @@ const faqs = [
   <p>
     Every row below is taken from PRC’s press release for that round. The PNLE was a May/November
     exam through 2025 — except 2020, when both rounds were postponed for COVID-19 and never held,
-    and 2021, when the first round moved to July — and became a February/August exam in
-    {prcRules.year} under Resolution No. 2113, s. 2025. Pass rates have ranged from
-    <strong>{pct(lowest.pass_rate)}</strong> ({lowest.round}) to <strong>{pct(highest.pass_rate)}</strong>
-    ({highest.round}); the larger November cohorts have posted the higher rates. Results have come
+    and 2021, when the first round moved to July — shifted briefly to February/August in 2026, and
+    returns to May/November in {year} under Resolution No. 2270, s. 2026. Pass rates have ranged from{' '}
+    <strong>{pct(lowest.pass_rate)}</strong> ({lowest.round}) to <strong>{pct(highest.pass_rate)}</strong>{' '}
+    ({highest.round}); the larger second-half cohorts have posted the higher rates. Results have come
     out {Math.min(...workingDays)} to {Math.max(...workingDays)} working days after the exam, and
-    both {prcRules.year} rounds took five.
+    both 2026 rounds took five.
   </p>
   <div class="table-scroll">
     <table>
@@ -445,7 +426,7 @@ const faqs = [
 
   <h2>Retakes</h2>
   <p>
-    PRC's current <a href={scheduleStatus.requirements_url}>nursing documentary checklist</a>
+    PRC's current <a href={scheduleStatus.requirements_url}>nursing documentary checklist</a>{' '}
     lists no additional documents under repeaters; it does not state a three-failure refresher
     requirement for nursing. Follow your LERIS application instructions and ask PRC about your
     own eligibility. Under <a href={scheduleStatus.nursing_law_url}>RA 9173, Section 15</a>, a
@@ -455,10 +436,11 @@ const faqs = [
 
   <h2>Official Source</h2>
   <p>
-    <a href={meta.official_source_url} target="_blank" rel="noopener">{meta.official_source_label}</a>
-    — Resolution No. 2113, Series of 2025, signed October 23, 2025. Last verified
+    <a href={meta.official_source_url} target="_blank" rel="noopener">{meta.official_source_label}</a>{' '}
+    and <a href={res2270Pdf} target="_blank" rel="noopener">PRC Resolution No. 2270, Series of 2026 (PDF)</a>,
+    signed November 24, 2026. Last verified{' '}
     {new Date(meta.last_verified + 'T00:00:00').toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}.
-    Apply, verify results and process your license only on the official
+    Apply, verify results and process your license only on the official{' '}
     <a href="https://www.prc.gov.ph/" target="_blank" rel="noopener">PRC website</a> and LERIS
     portal — AyTool is independent, does not host exam results, and cannot process applications.
   </p>

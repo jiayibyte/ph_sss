@@ -1,15 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import prcJson from '../data/prc/2026.json';
+import prc2026 from '../data/prc/2026.json';
+import prcJson from '../data/prc/2027.json';
 import type { PrcExamEntry } from './rules/types';
 import { PRC_PROFESSIONS, matchesExamQuery, resolveGroup, scheduleSentence } from './prcProfessions';
 
 const exams = prcJson.exams as PrcExamEntry[];
 const byName = new Map(exams.map((e) => [e.exam, e]));
+const byName2026 = new Map((prc2026.exams as PrcExamEntry[]).map((e) => [e.exam, e]));
 
 describe('PRC profession sections', () => {
-  it('resolves every featured exam against the rule data', () => {
+  it('resolves every featured exam against both 2027 and 2026 rule data', () => {
     for (const group of PRC_PROFESSIONS) {
       expect(() => resolveGroup(group, byName, prcJson.year)).not.toThrow();
+      expect(() => resolveGroup(group, byName2026, prc2026.year)).not.toThrow();
     }
   });
 

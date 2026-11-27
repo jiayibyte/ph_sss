@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import prcJson from '../data/prc/2026.json';
+import prc2027Json from '../data/prc/2027.json';
 import type { PrcExamEntry, PrcRules } from './rules/types';
 import { EVENT_HORIZON_DAYS, educationEvents, examIcs, icsPath, lastExamDate, nextDay } from './prcCalendar';
 import { examSlug } from './prcProfessions';
 
 const prc = prcJson as unknown as PrcRules;
 const exams = prc.exams as PrcExamEntry[];
+const exams2027 = prc2027Json.exams as PrcExamEntry[];
 const pnle2 = exams.find((e) => e.exam === 'Nurses (PNLE, 2nd exam)')!;
 const PAGE = 'https://aytool.com/prc-board-exam-schedule/';
 
@@ -86,8 +88,8 @@ describe('educationEvents', () => {
 describe('lastExamDate', () => {
   const row = (dates_display: string, first_date: string) => ({ exam: 'Test', dates_display, first_date });
 
-  it('reads every wording used in the rule data', () => {
-    for (const e of exams) {
+  it('reads every wording used in the 2026 and 2027 rule data', () => {
+    for (const e of [...exams, ...exams2027]) {
       const last = lastExamDate(e);
       expect(last >= e.first_date).toBe(true);
       expect(Date.parse(last) - Date.parse(e.first_date)).toBeLessThanOrEqual(31 * 86_400_000);

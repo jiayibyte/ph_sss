@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import prcJson from '../data/prc/2026.json';
+import prcJson from '../data/prc/2027.json';
 import type { PrcExamEntry } from './rules/types';
 import { PAGE_DATA, PAGE_SOURCE } from './lastmod.mjs';
 import { TOOL_PAGES } from './pages';

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'preact/hooks';
-import prcJson from '../data/prc/2026.json';
+import prcJson from '../data/prc/2027.json';
 import type { PrcRules } from '../lib/rules/types';
 import { matchesExamQuery } from '../lib/prcProfessions';
 import { icsPath } from '../lib/prcCalendar';
@@ -73,7 +73,9 @@ export default function PrcScheduleTable() {
             <strong>Next up:</strong> {next.exam} on <strong>{next.dates_display}</strong>
             {daysToNext === 0 ? ' (today)' : daysToNext === 1 ? ' (tomorrow)' : ` (in ${daysToNext} days)`}
             {next.application_deadline && next.application_deadline >= today
-              ? ` — filing closes ${fmtDate(next.application_deadline)}`
+              ? next.application_start && next.application_start > today
+                ? ` — filing opens ${fmtDate(next.application_start)} (deadline ${fmtDate(next.application_deadline)})`
+                : ` — filing closes ${fmtDate(next.application_deadline)}`
               : ''}
             . {upcoming.length} of {prc.exams.length} scheduled exams are still ahead in {prc.year}.{' '}
             <a class="font-medium text-accent hover:underline" href={icsPath(prc.year, next)}>
@@ -82,8 +84,8 @@ export default function PrcScheduleTable() {
           </>
         ) : (
           <>
-            <strong>All {prc.year} exams have been held.</strong> PRC posts the {prc.year + 1} calendar
-            in November; this table switches to it as soon as it is out.
+            <strong>All {prc.year} exams have been held.</strong> This table switches to the {prc.year + 1}{' '}
+            calendar after PRC publishes its official resolution and we verify the dates.
           </>
         )}
       </p>
