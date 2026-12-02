@@ -47,6 +47,7 @@ const organizationSchema = {
   '@type': 'Organization',
   '@id': `${SITE.url}/#organization`,
   name: SITE.name,
+  alternateName: ['AyTool', 'aytool.com', 'AyTool Philippines'],
   url: siteHome,
   logo: `${SITE.url}/icon-512.png`,
   email: SITE.contactEmail,
@@ -125,6 +126,7 @@ const navLinks = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>(function(q){addEventListener('error',function(e){q.length<20&&q.push([e.message||'',e.filename||'',e.lineno||0])});addEventListener('unhandledrejection',function(e){q.length<20&&q.push([String(e.reason||'')])})})(window.__ayErrQ=window.__ayErrQ||[]);</script>
     <title>{title}</title>
     <meta name="description" content={description} />
     {!noindex && <link rel="canonical" href={canonical} />}

@@ -25,6 +25,16 @@ const otRow = (daily: number) => {
 };
 const otRows = dailyRates.map(otRow);
 const ncrRow = otRow(ncrDaily);
+const pct = (n: number) => `${Math.round(n * 1000) / 10}%`;
+const otOrd = pct(labor.worked_multiplier.ordinary * labor.ot_factor.ordinary);
+const otRest = pct(labor.worked_multiplier['rest-day'] * labor.ot_factor['rest-day']);
+const otHol = pct(labor.worked_multiplier['regular-holiday'] * labor.ot_factor['regular-holiday']);
+const otHolRest = pct(labor.worked_multiplier['regular-holiday-rest-day'] * labor.ot_factor['regular-holiday-rest-day']);
+const ndPct = pct(labor.night_diff.rate);
+const pageTitle = `Overtime Pay Calculator Philippines 2026 (${otOrd}, ${otRest}, ${otHol})`;
+const pageDescription = `Free DOLE OT calculator: ${otOrd} ordinary, ${otRest} rest/special, ${otHol} holiday, ${otHolRest} holiday+rest, +${ndPct} night diff. Daily/monthly conversion + ₱${ncrDaily.toLocaleString('en-PH')} NCR table.`;
+if (pageTitle.length > 65) throw new Error(`overtime title is ${pageTitle.length} chars (max 65): ${pageTitle}`);
+if (pageDescription.length > 158) throw new Error(`overtime description is ${pageDescription.length} chars (max 158): ${pageDescription}`);
 const faqs = [
   {
     q: 'How is overtime pay computed in the Philippines?',
@@ -70,8 +80,8 @@ const faqs = [
 ---
 
 <ToolPageLayout
-  title="Overtime Pay Calculator Philippines 2026 – OT Rates per Hour"
-  description="Compute Philippine overtime pay: 125% on ordinary days, 169% on rest days, 260% on regular holidays — with night differential handling and full breakdown."
+  title={pageTitle}
+  description={pageDescription}
   path="/overtime-pay-calculator/"
   h1="Overtime Pay Calculator Philippines"
   faqs={faqs}

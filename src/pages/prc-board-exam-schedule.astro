@@ -49,22 +49,20 @@ const comingUp = upcomingExams(allExams, today, 45)
     ...u,
     text: `${noYear(u.entry.dates_display)}${u.inProgress ? ' (under way)' : ''}${i < all.length - 1 ? ';' : '.'}`,
   }));
-const withPage = comingUp.filter((u) => u.href);
+const firstDateShort = (id: string): string => {
+  const group = PRC_PROFESSIONS.find((g) => g.id === id);
+  if (!group) throw new Error(`Description references unknown PRC profession id "${id}".`);
+  return noYear(resolveGroup(group, byName, year)[0]!.dates_display);
+};
+const pageTitle = `PRC Board Exam Schedule ${year}: All ${prcRules.exams.length} Dates (PRC Res. 2270)`;
+if (pageTitle.length > 65) throw new Error(`prc hub title is ${pageTitle.length} chars (max 65): ${pageTitle}`);
+
 const description = (() => {
-  const tails = [
-    `All ${prcRules.exams.length} ${year} dates, filing windows & target results (Res. 2270, s. 2026).`,
-    `All ${prcRules.exams.length} ${year} dates & filing windows (Res. 2270, s. 2026).`,
-  ];
-  const fallback = `Official ${year} PRC board exam schedule (Res. 2270, s. 2026): all ${prcRules.exams.length} exam dates, LERIS filing windows and target result dates, plus ${prevYear} results.`;
-  for (const n of [4, 3, 2]) {
-    if (withPage.length < n) continue;
-    for (const tail of tails) {
-      const d = `Coming up: ${withPage.slice(0, n).map((u) => `${u.label} ${noYear(u.entry.dates_display)}`).join(', ')}. ${tail}`;
-      if (d.length <= 158) return d;
-    }
-  }
-  return fallback;
+  const full = `Official ${year} PRC schedule of exam (Res. 2270): all ${prcRules.exams.length} dates, LERIS filing windows — LET ${firstDateShort('teachers-let')}, PNLE ${firstDateShort('nursing')}, CPALE ${firstDateShort('accountancy')}. Search, free .ics/CSV.`;
+  if (full.length <= 158) return full;
+  return `Official ${year} PRC schedule of exam (Res. 2270, s. 2026): search all ${prcRules.exams.length} licensure dates, LERIS filing windows and target results, free .ics/CSV.`;
 })();
+if (description.length > 158) throw new Error(`prc hub description is ${description.length} chars (max 158): ${description}`);
 
 const datasetSchema = {
   '@context': 'https://schema.org',
@@ -145,7 +143,7 @@ const faqs = [
 ---
 
 <ToolPageLayout
-  title={`PRC Board Exam Schedule ${year} – All ${prcRules.exams.length} Licensure Exam Dates`}
+  title={pageTitle}
   description={description}
   path="/prc-board-exam-schedule/"
   h1={`PRC Board Exam Schedule ${year}`}

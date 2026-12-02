@@ -9,8 +9,10 @@ import pagibig from '../data/pagibig/2026.json';
 import tax from '../data/tax/2026.json';
 import labor from '../data/labor/2026.json';
 import holidays from '../data/holidays/2026.json';
-import type { HolidayRules } from '../lib/rules/types';
+import prc2027 from '../data/prc/2027.json';
+import type { HolidayRules, PrcExamEntry } from '../lib/rules/types';
 import { byType } from '../lib/holidays';
+import { PRC_PROFESSIONS, resolveGroup } from '../lib/prcProfessions';
 
 /* "At a glance" facts — every number comes from the rule JSON so the yearly
    data refresh updates this block without anyone editing prose. */
@@ -31,7 +33,7 @@ const nextHolidays = Object.values(
 )
   .map((m) => m.default)
   .find((y) => y.year === holidays.year + 1 && y.proclamation);
-const lastVerified = ['sss', 'philhealth', 'pagibig', 'tax', 'labor', 'holidays']
+const lastVerified = ['sss', 'philhealth', 'pagibig', 'tax', 'labor', 'holidays', 'prc']
   .map(datasetLastVerified)
   .sort()
   .at(-1)!;
@@ -40,6 +42,71 @@ const verifiedLabel = new Date(lastVerified + 'T00:00:00').toLocaleDateString('e
   day: 'numeric',
   year: 'numeric',
 });
+
+/* December & next-year exam seasonal fast-lane — all dates/caps pulled directly from rule JSON. */
+const shortMonthDay = (iso: string) =>
+  new Date(iso + 'T00:00:00').toLocaleDateString('en-PH', { month: 'short', day: 'numeric' });
+const decHolidays = holidays.holidays.filter((h) => h.date.startsWith(`${holidays.year}-12-`));
+const decRegularLabel = decHolidays
+  .filter((h) => h.type === 'regular')
+  .map((h) => `${shortMonthDay(h.date)} ${h.name}`)
+  .join(' & ');
+const decSpecialLabel = decHolidays
+  .filter((h) => h.type === 'special-non-working')
+  .map((h) => shortMonthDay(h.date))
+  .join(', ');
+const prcByName = new Map((prc2027.exams as PrcExamEntry[]).map((e) => [e.exam, e]));
+const nursingGroup = PRC_PROFESSIONS.find((g) => g.id === 'nursing');
+if (!nursingGroup) throw new Error('PRC_PROFESSIONS no longer has a "nursing" group.');
+const pnleRounds = resolveGroup(nursingGroup, prcByName, prc2027.year);
+const pnleDatesShort = pnleRounds.map((r) => r.dates_display.replace(`, ${prc2027.year}`, '')).join(' & ');
+const prcVerifiedLabel = new Date(prc2027.meta.last_verified + 'T00:00:00').toLocaleDateString('en-PH', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+});
+const embedWidgetCount = Object.keys(import.meta.glob('./embed/*.astro')).length;
+
+const faqs = [
+  {
+    q: 'Where do AyTool’s Philippine payroll rates and schedules come from?',
+    a: `Every calculator and table is built from official government issuances: SSS ${pct(sss.rate.total)} schedule under RA 11199 (Circulars 2024-006 to 2024-010), PhilHealth ${pct(philhealth.rate)} rate (Advisory 2026-0042), Pag-IBIG HDMF Circular 460 (${peso(pagibig.mfs_ceiling)} MFS ceiling), the BIR TRAIN withholding tax table (Annex E, RR 11-2018), DOLE PD 851 &amp; Labor Advisory 12-25, and PRC Resolution No. 2270, s. 2026. See the full <a href="/sources/">Sources</a> list.`,
+  },
+  {
+    q: 'Are my salary numbers stored or sent to a server?',
+    a: 'No. Every calculation runs 100% in your browser. Your salary, rates, hours, and loan amounts are never transmitted, stored, or logged, and AyTool never asks for accounts, SSS/PhilHealth/Pag-IBIG numbers, TINs, passwords, or OTPs. Read our <a href="/privacy/">Privacy Policy</a>.',
+  },
+  {
+    q: `When is the ${holidays.year} 13th month pay deadline and how much is tax-exempt?`,
+    a: `Under Presidential Decree 851, employers must pay 13th month pay (total basic salary earned in the year ÷ ${labor.thirteenth_month.divisor}) on or before ${labor.thirteenth_month.deadline}, ${holidays.year} to rank-and-file private-sector employees who worked at least ${labor.thirteenth_month.min_service_months} month. Combined with other bonuses, up to ${peso(labor.thirteenth_month.tax_exempt_cap)} is tax-exempt under the TRAIN Law (NIRC Sec. 32(B)(7)(e)). Compute yours with the <a href="/13th-month-pay-calculator/">13th Month Pay Calculator</a>.`,
+  },
+  {
+    q: `How is December ${holidays.year} holiday pay calculated for regular and special non-working days?`,
+    a: `Working on a regular holiday (${decRegularLabel}) pays ${pct(labor.worked_multiplier['regular-holiday'])} of your daily wage for the first 8 hours (${pct(labor.unworked_multiplier['regular-holiday'])} even if unworked; ${pct(labor.worked_multiplier['regular-holiday-rest-day'])} on a rest day). Special non-working days (${decSpecialLabel}) follow "no work, no pay" and pay ${pct(labor.worked_multiplier['special'])} if worked (${pct(labor.worked_multiplier['special-rest-day'])} on a rest day). Use the <a href="/holiday-pay-calculator/">Holiday Pay Calculator</a>.`,
+  },
+  {
+    q: `Are the ${prc2027.year} PRC board exam dates and PNLE schedules official?`,
+    a: `Yes. All ${prc2027.exams.length} licensure exam dates, LERIS filing windows, and target result dates — including the ${prc2027.year} PNLE on ${pnleDatesShort}, ${prc2027.year} — are transcribed from PRC Resolution No. 2270, s. 2026 (last verified ${prcVerifiedLabel}). AyTool is independent; always confirm any later advisories on prc.gov.ph and LERIS. View the <a href="/prc-board-exam-schedule/">${prc2027.year} PRC schedule</a> or <a href="/nursing-board-exam-schedule/">PNLE ${prc2027.year} guide</a>.`,
+  },
+  {
+    q: 'Can HR blogs, schools, or review centers embed AyTool calculators for free?',
+    a: `Yes. AyTool provides ${embedWidgetCount} free iframe calculator widgets with no sign-up, no fees, and no ads — covering take-home pay, SSS, PhilHealth, Pag-IBIG, 13th month pay, overtime, holiday pay, and tax. Embedded copies update automatically whenever official rates change. Get the HTML snippet on <a href="/free-calculator-widgets/">Free Calculator Widgets</a>.`,
+  },
+  {
+    q: 'How does AyTool track rate updates and factual corrections?',
+    a: `Each rule dataset is version-controlled with its effective date, official issuance link, and last-verified date, and every material factual fix is logged transparently on our <a href="/corrections/">Public Correction Log</a> (see our <a href="/editorial-policy/">editorial policy</a>). Report any discrepancy to <a href="mailto:${SITE.contactEmail}">${SITE.contactEmail}</a> with an official source.`,
+  },
+];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
 const facts = [
   {
     label: 'SSS',
@@ -98,6 +165,7 @@ const examPages = pagesIn('exams');
   description="Free calculators for SSS, PhilHealth, Pag-IBIG, 13th month and take-home pay, plus the 2026 minimum wage and PRC exam schedule. Independent, official sources."
   path="/"
   ogImage="/og/home.png"
+  schema={[faqSchema]}
 >
   <div class="bg-accent-soft">
     <div class="mx-auto max-w-wide px-4 py-12 text-center">
@@ -113,6 +181,56 @@ const examPages = pagesIn('exams');
   </div>
 
   <div class="mx-auto max-w-wide px-4" id="all-calculators">
+    <section
+      aria-labelledby="seasonal-quick-links"
+      class="mt-6 rounded-xl border border-accent/30 bg-accent-soft/60 p-4 sm:p-5"
+    >
+      <h2 id="seasonal-quick-links" class="text-base font-bold text-ink">
+        December {holidays.year} &amp; {prc2027.year} Quick Links
+      </h2>
+      <ul class="mt-3 grid gap-3 sm:grid-cols-3">
+        <li class="rounded-lg border border-line bg-surface p-3.5">
+          <a
+            href="/13th-month-pay-calculator/"
+            class="text-sm font-bold text-accent-strong hover:underline"
+          >
+            13th Month Pay Calculator →
+          </a>
+          <p class="mt-1 text-xs leading-relaxed text-ink-soft">
+            PD 851 mandatory release on or before <strong>{labor.thirteenth_month.deadline}, {holidays.year}</strong>
+            {' '}(÷ {labor.thirteenth_month.divisor}); tax-exempt up to <strong>{peso(labor.thirteenth_month.tax_exempt_cap)}</strong>.
+          </p>
+        </li>
+        <li class="rounded-lg border border-line bg-surface p-3.5">
+          <a
+            href="/holiday-pay-calculator/"
+            class="text-sm font-bold text-accent-strong hover:underline"
+          >
+            Holiday Pay Calculator →
+          </a>
+          <p class="mt-1 text-xs leading-relaxed text-ink-soft">
+            Regular ({decRegularLabel}): <strong>{pct(labor.worked_multiplier['regular-holiday'])}</strong>.
+            Special ({decSpecialLabel}): <strong>{pct(labor.worked_multiplier['special'])}</strong>.
+          </p>
+        </li>
+        <li class="rounded-lg border border-line bg-surface p-3.5">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm font-bold">
+            <a href="/nursing-board-exam-schedule/" class="text-accent-strong hover:underline">
+              {prc2027.year} PNLE →
+            </a>
+            <span aria-hidden="true" class="text-ink-soft">·</span>
+            <a href="/prc-board-exam-schedule/" class="text-accent-strong hover:underline">
+              All {prc2027.exams.length} PRC Exams →
+            </a>
+          </div>
+          <p class="mt-1 text-xs leading-relaxed text-ink-soft">
+            Official <strong>PRC Resolution No. 2270, s. 2026</strong>: PNLE{' '}
+            <strong>{pnleDatesShort}, {prc2027.year}</strong> &amp; LERIS filing windows.
+          </p>
+        </li>
+      </ul>
+    </section>
+
     <section aria-labelledby="at-a-glance" class="mt-8 rounded-xl border border-line bg-surface p-5">
       <h2 id="at-a-glance" class="text-xl font-bold text-ink">
         2026 Philippine payroll rates at a glance
@@ -196,6 +314,20 @@ const examPages = pagesIn('exams');
         ask for your SSS/PhilHealth/Pag-IBIG number, password or OTP — calculations run entirely in
         your browser and your inputs are never stored or transmitted.
       </p>
+    </section>
+
+    <section class="content-prose mt-10" aria-labelledby="faq">
+      <h2 id="faq">Frequently Asked Questions</h2>
+      {
+        faqs.map((f) => (
+          <details class="group mb-2 rounded-lg border border-line bg-surface px-4 py-3">
+            <summary class="cursor-pointer text-[15px] font-semibold text-ink marker:text-accent">
+              {f.q}
+            </summary>
+            <p class="mt-2 text-[15px] text-ink" set:html={f.a} />
+          </details>
+        ))
+      }
     </section>
   </div>
 </BaseLayout>
