@@ -87,6 +87,36 @@ const description = allHeld
   : `Official ${year} PNLE (PRC Res. 2270): ${noFebLead}${firstMonth} & ${secondMonth} exam dates, LERIS filing deadlines, 25 centers, Enhanced TOS, pass rates & .ics.`;
 if (description.length > 158) throw new Error(`nursing page description is ${description.length} chars (max 158): ${description}`);
 
+/* Direct 1-hop links from our highest-traffic PRC page to high-demand 2027 exam guides (dates pulled from 2027.json). */
+const featured2027Ids = [
+  'teachers-let',
+  'criminology',
+  'civil-engineering',
+  'electrical-engineering',
+  'electronics-engineering',
+  'radiologic-technology',
+  'agriculture',
+  'accountancy',
+] as const;
+const featured2027Guides = featured2027Ids.map((id) => {
+  const g = PRC_PROFESSIONS.find((p) => p.id === id);
+  if (!g || !g.href) throw new Error(`PRC_PROFESSIONS missing featured guide "${id}".`);
+  const entries = resolveGroup(g, byName, year);
+  const firstEntry = entries[0]!;
+  const isFilingOpen = !!(
+    firstEntry.application_start &&
+    firstEntry.application_deadline &&
+    firstEntry.application_start <= today &&
+    firstEntry.application_deadline >= today
+  );
+  return {
+    href: g.href,
+    label: g.heading.replace(` ${year}`, ''),
+    firstDate: firstEntry.dates_display.replace(`, ${year}`, ''),
+    isFilingOpen,
+  };
+});
+
 /* Links from the nursing page to upcoming exam guides across late 2026 and 2027. */
 const otherExams = upcomingExams(
   [...(prc2026.exams as PrcExamEntry[]), ...(prcRules.exams as PrcExamEntry[])],
@@ -328,6 +358,14 @@ const faqs = [
       </Fragment>
     )}
   </p>
+  <h3>Other Popular {year} PRC Board Exam Guides</h3>
+  <ul>
+    {featured2027Guides.map((g) => (
+      <li>
+        <a href={g.href}>{g.label} {year}</a> — starts {g.firstDate}{g.isFilingOpen ? ' (LERIS filing open now)' : ''}.
+      </li>
+    ))}
+  </ul>
 
   <h2 id="pnle-requirements">PNLE Requirements: Documents to Prepare Before Filing</h2>
   <p>
