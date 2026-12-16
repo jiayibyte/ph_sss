@@ -1,6 +1,7 @@
 ---
 import ToolPageLayout from '../layouts/ToolPageLayout.astro';
 import PrcScheduleTable from '../islands/PrcScheduleTable';
+import PrcExamCountdown from '../islands/PrcExamCountdown';
 import PrcProfessionSections from '../components/PrcProfessionSections.astro';
 import prcRules from '../data/prc/2027.json';
 import prc2026 from '../data/prc/2026.json';
@@ -211,6 +212,16 @@ const faqs = [
 
   <Fragment slot="calculator">
     <PrcScheduleTable client:idle />
+    <div class="mt-6">
+      <PrcExamCountdown
+        client:idle
+        examTitle={`PRC Board Exam ${year}`}
+        year={year}
+        rounds={prcRules.exams as PrcExamEntry[]}
+        pageUrl={`${SITE.url}/prc-board-exam-schedule/`}
+        showExamPicker={true}
+      />
+    </div>
   </Fragment>
 
   <PrcProfessionSections />

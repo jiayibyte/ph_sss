@@ -1,8 +1,10 @@
 ---
 import ToolPageLayout from '../layouts/ToolPageLayout.astro';
+import LeaveOptimizer from '../islands/LeaveOptimizer';
 import laborJson from '../data/labor/2026.json';
 import type { HolidayRules, LaborRules } from '../lib/rules/types';
 import { longWeekends } from '../lib/longWeekends';
+import { optimizeLongWeekends } from '../lib/leaveOptimizer';
 import { TYPE_LABEL, byType, holidayDiff, sortYears, weekendHolidays } from '../lib/holidays';
 import { SITE } from '../../site.config';
 
@@ -24,6 +26,7 @@ const regular = byType(holidays, 'regular');
 const special = byType(holidays, 'special-non-working');
 const working = byType(holidays, 'special-working');
 const weekends = longWeekends(holidays);
+const defaultBridges = optimizeLongWeekends(holidays, { restDays: [6, 0], maxLeaveDays: 3 }).bridges;
 const onWeekend = weekendHolidays(holidays);
 const diff = previous ? holidayDiff(previous, featured) : null;
 const sameSet = diff !== null && diff.added.length + diff.removed.length + diff.retyped.length === 0;
@@ -143,14 +146,22 @@ const faqs = [
     q: `May long weekend ba sa ${year}?`,
     a: `Oo — ${weekends.length} sa ${year}, counting runs of three or more days off: ${list(weekends.map((w) => `${short(w.start)} to ${short(w.end)} (${w.days} days, ${w.holidays.map((h) => plain(h.name)).join(' + ')})`), 'at')}. Regular holidays inside a long weekend are paid even if unworked; special non-working days are not, unless company policy says otherwise.`,
   },
+  ...(defaultBridges.length > 0
+    ? [
+        {
+          q: `How can I maximize ${year} Philippine long weekends with vacation leave (VL)?`,
+          a: `For standard Mon–Fri schedules, ${defaultBridges.length} high-leverage bridge opportunities stand out in ${year}: ${list(defaultBridges.map((b) => `file ${b.leaveCount} VL (${b.leaveDates.map(short).join(', ')}) for ${b.totalDays} days off (${short(b.start)}–${short(b.end)})`))}. Use the interactive leave planner above to match your exact rest days and download a .ics reminder.`,
+        },
+      ]
+    : []),
 ];
 ---
 
 <ToolPageLayout
-  title={`Philippine Holidays ${year} – Official List & Long Weekends`}
-  description={`Official ${year} Philippine holidays under ${procShort}: ${regular.length} regular holidays, ${special.length} special non-working days, long weekends and what changed from ${previous?.year ?? year - 1}.`}
+  title={`Philippine Holidays ${year} – Long Weekends & Leave Planner`}
+  description={`Official ${year} Philippine holidays (${procShort}): ${regular.length} regular & ${special.length} special days, long weekends & interactive VL planner (1–3 VL → 4–10 days off).`}
   path="/philippine-holidays/"
-  h1={`Philippine Holidays ${year} (Official List)`}
+  h1={`Philippine Holidays ${year} (Official List & Leave Planner)`}
   faqs={faqs}
   related={['holidayPay', 'overtime', 'thirteenth', 'takeHome']}
   isApp={false}
@@ -162,9 +173,18 @@ const faqs = [
       <strong>{regular.length} regular holidays</strong> and
       <strong>{special.length} special (non-working) days</strong> for {year}{workingClause}.
       {pendingSentence && <>{pendingSentence}{' '}</>}
-      {onWeekend.length} holidays fall on a weekend and there are {weekends.length} long weekends.
-      Every date below is transcribed from the official proclamation.
+      {onWeekend.length} holidays fall on a weekend and there are {weekends.length} natural long weekends.
+      Use the interactive leave planner below to turn 1–3 vacation leave days into 4–10 consecutive days off.
     </p>
+  </Fragment>
+
+  <Fragment slot="calculator">
+    <LeaveOptimizer
+      client:idle
+      year={year}
+      holidays={holidays}
+      proclamationLabel={procLabel}
+    />
   </Fragment>
 
   <h2>Regular Holidays {year}</h2>

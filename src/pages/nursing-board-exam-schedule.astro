@@ -2,6 +2,7 @@
 import ToolPageLayout from '../layouts/ToolPageLayout.astro';
 import PrcSubscribe from '../components/PrcSubscribe.astro';
 import PrcScheduleStatus from '../components/PrcScheduleStatus.astro';
+import PrcExamCountdown from '../islands/PrcExamCountdown';
 import scheduleStatus from '../data/prc/next-schedule-status.json';
 import prcRules from '../data/prc/2027.json';
 import prc2026 from '../data/prc/2026.json';
@@ -84,7 +85,7 @@ if (title.length > 65) throw new Error(`nursing page title is ${title.length} ch
 const noFebLead = firstMonth !== 'February' ? `No Feb ${year} exam — ` : '';
 const description = allHeld
   ? `All ${year} PNLE rounds are done. Check ${year} nursing results, ${historyFrom}–${historyTo} pass rates, requirements and ${nextYear} schedule status.`
-  : `Official ${year} PNLE (PRC Res. 2270): ${noFebLead}${firstMonth} & ${secondMonth} exam dates, LERIS filing deadlines, 25 centers, Enhanced TOS, pass rates & .ics.`;
+  : `Official ${year} PNLE (PRC Res. 2270): ${noFebLead}${firstMonth} & ${secondMonth} exam dates, live countdown card, LERIS filing, Enhanced TOS & pass rates.`;
 if (description.length > 158) throw new Error(`nursing page description is ${description.length} chars (max 158): ${description}`);
 
 /* Direct 1-hop links from our highest-traffic PRC page to high-demand 2027 exam guides (dates pulled from 2027.json). */
@@ -284,6 +285,16 @@ const faqs = [
       <a href="#how-to-apply-for-the-pnle-leris">LERIS application steps</a>
       <a href="#pnle-results-history-2019-2026-pass-rates-exam-months-and-re">2019–2026 pass rates</a>
     </nav>
+  </Fragment>
+
+  <Fragment slot="calculator">
+    <PrcExamCountdown
+      client:idle
+      examTitle={`PNLE ${year} (Nursing Board Exam)`}
+      year={year}
+      rounds={rounds}
+      pageUrl={`${SITE.url}/nursing-board-exam-schedule/`}
+    />
   </Fragment>
 
   <h2 id="pnle-2027">PNLE {year} Exam Dates and Deadlines</h2>

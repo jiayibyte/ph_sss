@@ -9,6 +9,7 @@
 import ToolPageLayout from '../layouts/ToolPageLayout.astro';
 import PrcSubscribe from '../components/PrcSubscribe.astro';
 import PrcScheduleStatus from '../components/PrcScheduleStatus.astro';
+import PrcExamCountdown from '../islands/PrcExamCountdown';
 import scheduleStatus from '../data/prc/next-schedule-status.json';
 import prcRules from '../data/prc/2027.json';
 import prcPrev from '../data/prc/2026.json';
@@ -367,6 +368,16 @@ const faqs = [
     )}
     {allHeld && <PrcScheduleStatus name={page.shortName} />}
     <PrcSubscribe slug={page.slug} name={page.shortName} nextYear={nextYear} upcoming={!allHeld} />
+  </Fragment>
+
+  <Fragment slot="calculator">
+    <PrcExamCountdown
+      client:idle
+      examTitle={`${page.headingName} ${year}`}
+      year={year}
+      rounds={rounds}
+      pageUrl={pageUrl}
+    />
   </Fragment>
 
   <h2>{page.headingName} {year}: Exam Dates and Deadlines</h2>
