@@ -79,10 +79,10 @@ const faqs = [
 ---
 
 <ToolPageLayout
-  title={`Salary Grade Table ${Y} – Government Salary (EO 64, SSL)`}
-  description={`Salary grades 1–33, Steps 1–8, for ${Y} under EO No. 64: SG 1 ${peso(s(cur, 1))}, Teacher I (SG 11) ${peso(s(cur, 11))}, Nurse I (SG 15) ${peso(s(cur, 15))}${next ? `, and the ${next.year} rates` : ''}.`}
+  title={next ? `Salary Grade Table ${Y}–${next.year} – EO 64 Tranche 4 Rates` : `Salary Grade Table ${Y} – Government Salary (EO 64, SSL)`}
+  description={`Salary grades 1–33, Steps 1–8, for ${Y}${next ? ` & ${next.year} (Tranche 4)` : ''} under EO No. 64: SG 1 ${peso(s(cur, 1))}, Teacher I (SG 11) ${peso(s(cur, 11))}, Nurse I (SG 15) ${peso(s(cur, 15))}.`}
   path="/salary-grade-table/"
-  h1={`Salary Grade Table ${Y} for Government Employees`}
+  h1={next ? `Salary Grade Table ${Y}–${next.year} (EO 64 Government Rates)` : `Salary Grade Table ${Y} for Government Employees`}
   faqs={faqs}
   related={['incomeTax', 'takeHome', 'pagibigLoan', 'thirteenth']}
 >

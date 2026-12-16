@@ -68,29 +68,23 @@ const eventSchema = educationEvents(
 );
 
 const monthOf = (d: string): string => new Date(d + 'T00:00:00').toLocaleDateString('en-PH', { month: 'long' });
-const fmtShort = (d: string | null | undefined): string =>
-  d
-    ? new Date(d + 'T00:00:00').toLocaleDateString('en-PH', { month: 'short', day: 'numeric' })
-    : 'TBA';
 const firstMonth = monthOf(first.first_date);
 const secondMonth = monthOf(second.first_date);
-const d1 = first.dates_display.replace(`, ${year}`, '');
-const d2 = second.dates_display.replace(`, ${year}`, '');
 const checkedLabel = fmt(scheduleStatus.checked_on);
 
 const titleCandidates = [
-  `PNLE ${year} Nursing Board Exam Schedule: ${d1} & ${d2}`,
-  `PNLE ${year} Schedule: ${d1} & ${d2} (PRC Res. 2270)`,
+  `PNLE ${year} Nursing Board Exam: Dates, LERIS Filing & TOS`,
+  `PNLE ${year} Nursing Board Exam Schedule & Filing Dates`,
 ];
 const title = allHeld
   ? `PNLE ${year} Results & ${nextYear} Schedule Status – Nursing`
   : (titleCandidates.find((t) => t.length <= 65) ?? titleCandidates[1]);
 if (title.length > 65) throw new Error(`nursing page title is ${title.length} chars (max 65): ${title}`);
 
-const noFebLead = firstMonth !== 'February' ? `No Feb ${year} PNLE — ` : '';
+const noFebLead = firstMonth !== 'February' ? `No Feb ${year} exam — ` : '';
 const description = allHeld
   ? `All ${year} PNLE rounds are done. Check ${year} nursing results, ${historyFrom}–${historyTo} pass rates, requirements and ${nextYear} schedule status.`
-  : `${noFebLead}PRC Res. 2270 sets ${d1} (filing ${fmtShort(first.application_start)}–${fmtShort(first.application_deadline)}) & ${d2} (${fmtShort(second.application_start)}–${fmtShort(second.application_deadline)}). LERIS steps, TOS, pass rates.`;
+  : `Official ${year} PNLE (PRC Res. 2270): ${noFebLead}${firstMonth} & ${secondMonth} exam dates, LERIS filing deadlines, 25 centers, Enhanced TOS, pass rates & .ics.`;
 if (description.length > 158) throw new Error(`nursing page description is ${description.length} chars (max 158): ${description}`);
 
 /* Links from the nursing page to upcoming exam guides across late 2026 and 2027. */

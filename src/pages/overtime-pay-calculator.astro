@@ -31,8 +31,8 @@ const otRest = pct(labor.worked_multiplier['rest-day'] * labor.ot_factor['rest-d
 const otHol = pct(labor.worked_multiplier['regular-holiday'] * labor.ot_factor['regular-holiday']);
 const otHolRest = pct(labor.worked_multiplier['regular-holiday-rest-day'] * labor.ot_factor['regular-holiday-rest-day']);
 const ndPct = pct(labor.night_diff.rate);
-const pageTitle = `Overtime Pay Calculator Philippines 2026 (${otOrd}, ${otRest}, ${otHol})`;
-const pageDescription = `Free DOLE OT calculator: ${otOrd} ordinary, ${otRest} rest/special, ${otHol} holiday, ${otHolRest} holiday+rest, +${ndPct} night diff. Daily/monthly conversion + ₱${ncrDaily.toLocaleString('en-PH')} NCR table.`;
+const pageTitle = `Overtime Pay Calculator Philippines 2026–2027 (${otOrd}–${otHol})`;
+const pageDescription = `Free 2026–2027 DOLE OT calculator: ${otOrd} ordinary, ${otRest} rest/special, ${otHol} holiday, ${otHolRest} holiday+rest, +${ndPct} night diff. Daily/monthly & ₱${ncrDaily.toLocaleString('en-PH')} NCR table.`;
 if (pageTitle.length > 65) throw new Error(`overtime title is ${pageTitle.length} chars (max 65): ${pageTitle}`);
 if (pageDescription.length > 158) throw new Error(`overtime description is ${pageDescription.length} chars (max 158): ${pageDescription}`);
 const faqs = [

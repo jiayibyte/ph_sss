@@ -63,19 +63,10 @@ const comingUp = upcomingExams(allExams, today, 45)
     ...u,
     text: `${noYear(u.entry.dates_display)}${u.inProgress ? ' (under way)' : ''}${i < all.length - 1 ? ';' : '.'}`,
   }));
-const firstDateShort = (id: string): string => {
-  const group = PRC_PROFESSIONS.find((g) => g.id === id);
-  if (!group) throw new Error(`Description references unknown PRC profession id "${id}".`);
-  return noYear(resolveGroup(group, byName, year)[0]!.dates_display);
-};
-const pageTitle = `PRC Board Exam Schedule ${year}: All ${prcRules.exams.length} Dates (PRC Res. 2270)`;
+const pageTitle = `PRC Board Exam Schedule ${year}: Search All ${prcRules.exams.length} Exams & Filing`;
 if (pageTitle.length > 65) throw new Error(`prc hub title is ${pageTitle.length} chars (max 65): ${pageTitle}`);
 
-const description = (() => {
-  const full = `Official ${year} PRC schedule of exam (Res. 2270): all ${prcRules.exams.length} dates, LERIS filing windows — LET ${firstDateShort('teachers-let')}, PNLE ${firstDateShort('nursing')}, CPALE ${firstDateShort('accountancy')}. Search, free .ics/CSV.`;
-  if (full.length <= 158) return full;
-  return `Official ${year} PRC schedule of exam (Res. 2270, s. 2026): search all ${prcRules.exams.length} licensure dates, LERIS filing windows and target results, free .ics/CSV.`;
-})();
+const description = `Search all ${prcRules.exams.length} official ${year} PRC exam dates, LERIS filing deadlines & results (PNLE, LET, CPALE, RME, MPLE, RTLE, RadTech). Free .ics/CSV.`;
 if (description.length > 158) throw new Error(`prc hub description is ${description.length} chars (max 158): ${description}`);
 
 const datasetSchema = {

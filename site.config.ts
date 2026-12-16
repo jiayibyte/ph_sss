@@ -47,10 +47,10 @@ export const SITE = {
    */
   ga4Id: 'G-DLZNSD7T6C',
   /**
-   * Optional Google AdSense publisher ID (e.g. 'ca-pub-xxxxxxxxxxxxxxxx').
-   * Set via PUBLIC_ADSENSE_PUB_ID or directly here once approved; silent when empty.
+   * Google AdSense publisher ID (e.g. 'ca-pub-xxxxxxxxxxxxxxxx').
+   * Override via PUBLIC_ADSENSE_PUB_ID if needed.
    */
-  adsensePubId: ((import.meta as { env?: Record<string, string | undefined> }).env?.PUBLIC_ADSENSE_PUB_ID ?? '').trim(),
+  adsensePubId: ((import.meta as { env?: Record<string, string | undefined> }).env?.PUBLIC_ADSENSE_PUB_ID ?? 'ca-pub-3682583926184551').trim(),
   palette: PALETTES[ACCENT_PALETTE],
 } as const;
 
