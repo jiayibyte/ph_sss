@@ -78,14 +78,19 @@ const d1 = first.dates_display.replace(`, ${year}`, '');
 const d2 = second.dates_display.replace(`, ${year}`, '');
 const checkedLabel = fmt(scheduleStatus.checked_on);
 
+const titleCandidates = [
+  `PNLE ${year} Nursing Board Exam Schedule: ${d1} & ${d2}`,
+  `PNLE ${year} Schedule: ${d1} & ${d2} (PRC Res. 2270)`,
+];
 const title = allHeld
   ? `PNLE ${year} Results & ${nextYear} Schedule Status – Nursing`
-  : `PNLE ${year} Schedule: ${d1} & ${d2} (PRC Res. 2270)`;
+  : (titleCandidates.find((t) => t.length <= 65) ?? titleCandidates[1]);
 if (title.length > 65) throw new Error(`nursing page title is ${title.length} chars (max 65): ${title}`);
 
+const noFebLead = firstMonth !== 'February' ? `No Feb ${year} PNLE — ` : '';
 const description = allHeld
   ? `All ${year} PNLE rounds are done. Check ${year} nursing results, ${historyFrom}–${historyTo} pass rates, requirements and ${nextYear} schedule status.`
-  : `PNLE ${year} Nursing Board Exam (PRC Res. 2270): ${d1} (filing ${fmtShort(first.application_start)}–${fmtShort(first.application_deadline)}) and ${d2} (${fmtShort(second.application_start)}–${fmtShort(second.application_deadline)}). LERIS steps, ${historyFrom}–${historyTo} pass rates, free .ics.`;
+  : `${noFebLead}PRC Res. 2270 sets ${d1} (filing ${fmtShort(first.application_start)}–${fmtShort(first.application_deadline)}) & ${d2} (${fmtShort(second.application_start)}–${fmtShort(second.application_deadline)}). LERIS steps, TOS, pass rates.`;
 if (description.length > 158) throw new Error(`nursing page description is ${description.length} chars (max 158): ${description}`);
 
 /* Links from the nursing page to upcoming exam guides across late 2026 and 2027. */
@@ -146,8 +151,14 @@ const faqs = [
     a: `The Philippine Nurse Licensure Examination (PNLE) has two rounds in ${year} under PRC Resolution No. 2270, s. 2026: ${scheduleSentence(rounds)} Both rounds run for two days each, returning to the traditional May and November cycle.`,
   },
   {
-    q: `Is the PNLE ${year} in February and August, or May and November?`,
-    a: `May and November. Under PRC Resolution No. 2270, s. 2026 (signed November 24, 2026), PRC moved the PNLE back to ${first.dates_display} and ${second.dates_display} after running it in February and August in 2026.`,
+    q: `Is there a February ${year} PNLE or February ${year} filing schedule?`,
+    a: firstMonth !== 'February'
+      ? `No — there is no February ${year} PNLE. Under PRC Resolution No. 2270, s. 2026 (signed November 24, 2026), PRC moved the PNLE back to May and November (${first.dates_display} and ${second.dates_display}) after running it in February and August in 2026. February is when LERIS filing opens for the May sitting (${fmt(first.application_start)} to ${fmt(first.application_deadline)}).`
+      : `Yes. The first ${year} PNLE is on ${first.dates_display} (filing ${fmt(first.application_start)} to ${fmt(first.application_deadline)}).`,
+  },
+  {
+    q: `What is the PNLE ${year} TOS (Table of Specifications) and exam coverage?`,
+    a: 'The PNLE is a two-day, 500-item examination split into five 100-item Nursing Practice (NP) areas under the PRC Board of Nursing Enhanced Table of Specifications (TOS): NP I (Community Health Nursing), NP II (Care of Mother and Child), and NP III, NP IV and NP V (Care of Clients with Physiologic and Psychosocial Alterations, Parts A–C). Always verify the latest Board of Nursing TOS and examination program on prc.gov.ph before your sitting.',
   },
   {
     q: `When will the PNLE ${year} results be released?`,
@@ -158,8 +169,8 @@ const faqs = [
     a: 'File online through LERIS (online.prc.gov.ph) within the application window: create or log in to your account, choose the Nurses licensure examination, upload your documents, pay the fee, and book an appointment at your chosen PRC office. Applications after the deadline are not accepted except in justifiable cases defined by PRC rules.',
   },
   {
-    q: 'How many times a year is the PNLE given?',
-    a: `Twice. In ${year} the rounds are ${first.dates_display} and ${second.dates_display}, so a candidate who misses the first filing window can target the second round.`,
+    q: 'How many times a year and what months is the PNLE given?',
+    a: `Twice a year — in ${firstMonth} and ${secondMonth} in ${year} (${first.dates_display} and ${second.dates_display}, PRC Resolution No. 2270, s. 2026), returning to its 2019–2025 May/November schedule after a one-year shift to February and August in 2026. The only earlier exceptions were 2020 (both rounds postponed for COVID-19) and 2021 (July and November).`,
   },
   {
     q: 'What happens if I fail the PNLE three times?',
@@ -168,10 +179,6 @@ const faqs = [
   {
     q: `Is Cabanatuan a PNLE ${year} testing center?`,
     a: `For the second round, yes. PRC Resolution No. 2270, s. 2026 lists Cabanatuan among the 25 testing centers for the ${second.dates_display} PNLE, while it is not listed among the 21 testing centers for the ${first.dates_display} sitting. Check LERIS when you file in case PRC adds or amends centers.`,
-  },
-  {
-    q: 'What months is the PNLE given?',
-    a: `In ${year} the PNLE is given in ${firstMonth} and ${secondMonth} (PRC Resolution No. 2270, s. 2026), returning to its 2019–2025 May/November schedule after a one-year shift to February and August in 2026. The only earlier exceptions were 2020 (both rounds postponed for COVID-19) and 2021 (July and November).`,
   },
   {
     q: 'What is the PNLE passing rate?',
@@ -297,6 +304,20 @@ const faqs = [
     <strong>Testing centers ({year}):</strong> Resolution No. 2270, s. 2026 lists 21 testing centers for the{' '}
     {firstMonth} sitting and 25 testing centers for the {secondMonth} sitting (adding Calapan, Pampanga,
     Cabanatuan and Santiago, Isabela). Verify the active center list inside LERIS when you file.
+  </p>
+  {firstMonth !== 'February' && (
+    <p>
+      <strong>No February {year} PNLE — February is the filing start:</strong> unlike 2026 (which held a February
+      exam), there is no February {year} sitting. LERIS filing for the <strong>{first.dates_display}</strong> exam
+      opens <strong>{fmt(first.application_start)}</strong> and closes <strong>{fmt(first.application_deadline)}</strong>.
+    </p>
+  )}
+  <p>
+    <strong>Exam scope &amp; Enhanced TOS:</strong> the two-day PNLE covers five 100-item Nursing Practice tests
+    (NP I: Community Health Nursing; NP II: Care of Mother and Child; NP III–V: Care of Clients with Physiologic and
+    Psychosocial Alterations, Parts A–C). Check the PRC Board of Nursing page on{' '}
+    <a href="https://www.prc.gov.ph/" target="_blank" rel="noopener">prc.gov.ph</a> for the latest Enhanced Table of
+    Specifications (TOS) and examination program issued before your sitting.
   </p>
   <p>
     Looking for another profession? See the complete{' '}

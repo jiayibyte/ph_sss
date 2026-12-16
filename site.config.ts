@@ -46,6 +46,11 @@ export const SITE = {
    * (no GA script is emitted when empty). Fill in e.g. 'G-XXXXXXXXXX' before launch.
    */
   ga4Id: 'G-DLZNSD7T6C',
+  /**
+   * Optional Google AdSense publisher ID (e.g. 'ca-pub-xxxxxxxxxxxxxxxx').
+   * Set via PUBLIC_ADSENSE_PUB_ID or directly here once approved; silent when empty.
+   */
+  adsensePubId: ((import.meta as { env?: Record<string, string | undefined> }).env?.PUBLIC_ADSENSE_PUB_ID ?? '').trim(),
   palette: PALETTES[ACCENT_PALETTE],
 } as const;
 

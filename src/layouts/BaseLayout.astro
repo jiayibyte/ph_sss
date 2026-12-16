@@ -170,6 +170,19 @@ const navLinks = [
         </>
       )
     }
+    {
+      !noindex && SITE.adsensePubId && (
+        <>
+          <meta name="google-adsense-account" content={SITE.adsensePubId} />
+          <script
+            is:inline
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adsensePubId}`}
+            crossorigin="anonymous"
+          />
+        </>
+      )
+    }
   </head>
   <body>
     <a

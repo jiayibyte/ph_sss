@@ -37,11 +37,25 @@ function sched(id: string): string {
   if (!group) throw new Error(`FAQ references unknown PRC profession id "${id}".`);
   return scheduleSentence(resolveGroup(group, byName, year));
 }
+function schedByNames(names: string[]): string {
+  const entries = names.map((n) => {
+    const e = byName.get(n);
+    if (!e) throw new Error(`FAQ references unknown ${year} PRC exam "${n}".`);
+    return e;
+  });
+  return scheduleSentence(entries);
+}
 
 const noYear = (d: string): string => d.replace(/, \d{4}.*$/, '');
+const fmtShortDate = (d: string | null | undefined): string =>
+  d ? new Date(d + 'T00:00:00').toLocaleDateString('en-PH', { month: 'short', day: 'numeric' }) : 'TBA';
 const in14 = new Date(Date.parse(`${today}T00:00:00Z`) + 14 * 86_400_000).toISOString().slice(0, 10);
 const allExams = [...(prc2026.exams as PrcExamEntry[]), ...(prcRules.exams as PrcExamEntry[])];
 const remainingPrev = (prc2026.exams as PrcExamEntry[]).filter((e) => lastExamDate(e) >= today);
+const filingOpenNow = (prcRules.exams as PrcExamEntry[])
+  .filter((e) => e.application_start && e.application_deadline && e.application_start <= today && e.application_deadline >= today)
+  .sort((a, b) => a.application_deadline!.localeCompare(b.application_deadline!))
+  .slice(0, 6);
 const comingUp = upcomingExams(allExams, today, 45)
   .filter((u) => u.href || u.entry.first_date <= in14)
   .slice(0, 10)
@@ -120,16 +134,28 @@ const faqs = [
     a: `The Physician Licensure Examination is scheduled for ${sched('physicians')} Each PLE round is split across two pairs of exam days, in April and October.`,
   },
   {
+    q: `When is the Master Plumber board exam (MPLE) in ${year}?`,
+    a: `The Master Plumbers Licensure Examination (MPLE) is scheduled twice in ${year}: ${sched('master-plumbers')} LERIS filing for the first round opened November 27, ${prevYear}.`,
+  },
+  {
+    q: `When is the Respiratory Therapy board exam (RTLE) in ${year}?`,
+    a: `The Respiratory Therapists Licensure Examination (RTLE, computer-based) expands to two rounds in ${year}: ${schedByNames(['Respiratory Therapists', 'Respiratory Therapists (2nd exam)'])} Filing through LERIS for the first round opened November 27, ${prevYear}.`,
+  },
+  {
+    q: `When is the Chemical Technician board exam (ChemTech) in ${year}?`,
+    a: `The Chemical Technicians Licensure Examination is scheduled once in ${year}: ${sched('chemical-technicians')} It is a separate one-day exam under the Board of Chemistry (distinct from the <a href="/chemical-engineering-board-exam-schedule/">Chemical Engineer board exam</a>).`,
+  },
+  {
+    q: `When is the RME (Registered Master Electrician) exam in ${year}?`,
+    a: `The Registered Master Electricians (RME) exam is scheduled twice in ${year}: ${schedByNames(['Registered Master Electricians', 'Registered Master Electricians (2nd exam)'])} Each one-day RME sitting follows the two-day REE exam — see the <a href="/electrical-engineering-board-exam-schedule/">REE &amp; RME ${year} guide</a>.`,
+  },
+  {
     q: 'How do I apply for a PRC board exam?',
     a: 'File online through LERIS (the PRC Licensure Examination and Registration Information System) at online.prc.gov.ph within the application window, upload your documents, pay the fee, and book your appointment. Under PRC Resolution No. 2270, s. 2026, late applications are not accepted except in justifiable cases under Commission Resolution No. 2094, s. 2025.',
   },
   {
-    q: 'Are the result dates in this table official?',
-    a: 'They are the target release dates printed in PRC Resolution No. 2270, s. 2026. PRC describes them as targets, not guarantees — actual release can move. Always check prc.gov.ph for the official results announcement.',
-  },
-  {
-    q: `Where can I check ${prevYear} board exam results and remaining December ${prevYear} exams?`,
-    a: `Every released ${prevYear} passing rate (including the September 2026 LET released November 25, 2026) and every remaining ${prevYear} target release date is on the <a href="/board-exam-results-2026/">PRC Board Exam Results ${prevYear}</a> page; the ${prevYear} schedule CSV and JSON remain downloadable from the <a href="/data/">Exam Data Library</a>.`,
+    q: `Where can I check ${prevYear} board exam results, and are ${year} result dates official?`,
+    a: `Every released ${prevYear} passing rate (including the September 2026 LET released November 25, 2026) and remaining ${prevYear} target date is on <a href="/board-exam-results-2026/">PRC Board Exam Results ${prevYear}</a>. The ${year} result dates above are official target release dates from PRC Resolution No. 2270, s. 2026 (targets, not guarantees — always verify actual releases on prc.gov.ph).`,
   },
   {
     q: `Kailan ang board exam ng nursing sa ${year}?`,
@@ -167,6 +193,16 @@ const faqs = [
         {comingUp.map((u) => (
           <Fragment>
             {u.href ? <a href={u.href}>{u.label}</a> : u.label}{' '}{u.text}{' '}
+          </Fragment>
+        ))}
+      </p>
+    )}
+    {filingOpenNow.length > 0 && (
+      <p>
+        <strong>LERIS filing open now (soonest deadlines):</strong>{' '}
+        {filingOpenNow.map((e, i) => (
+          <Fragment>
+            {e.exam} (closes {fmtShortDate(e.application_deadline)}){i < filingOpenNow.length - 1 ? '; ' : '.'}
           </Fragment>
         ))}
       </p>

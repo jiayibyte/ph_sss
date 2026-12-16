@@ -92,7 +92,7 @@ export const PRC_PROFESSIONS: ProfessionGroup[] = [
       'Registered Electrical Engineers (2nd exam)',
       'Registered Master Electricians (2nd exam)',
     ],
-    aka: ['REE', 'RME', 'electrical engineering board exam', 'master electrician exam'],
+    aka: ['REE', 'RME', 'rme exam schedule', 'electrical engineering board exam', 'master electrician exam'],
     href: '/electrical-engineering-board-exam-schedule/',
   },
   {
@@ -243,7 +243,27 @@ export const PRC_PROFESSIONS: ProfessionGroup[] = [
     aka: ['customs broker licensure exam', 'CBLE', 'customs broker board exam', 'customs administration board exam'],
     href: '/customs-broker-board-exam-schedule/',
   },
+  {
+    id: 'master-plumbers',
+    heading: 'Master Plumber Board Exam (MPLE) 2027',
+    navLabel: 'Master Plumber',
+    exams: ['Master Plumbers', 'Master Plumbers (2nd exam)'],
+    aka: ['MPLE', 'master plumber board exam', 'master plumber exam schedule', 'master plumber filing schedule'],
+  },
+  {
+    id: 'chemical-technicians',
+    heading: 'Chemical Technician Board Exam (ChemTech) 2027',
+    navLabel: 'Chem Tech',
+    exams: ['Chemical Technicians'],
+    aka: ['ChemTech', 'chem tech board exam', 'chemical technician board exam', 'chemical technician licensure exam'],
+  },
 ];
+
+/** Extra search aliases for exams whose round count differs between 2026 and 2027. */
+const EXTRA_SEARCH_ALIASES: Record<string, string[]> = {
+  'Respiratory Therapists': ['RTLE', 'respiratory therapy board exam', 'respiratory therapist licensure exam'],
+  'Respiratory Therapists (2nd exam)': ['RTLE', 'respiratory therapy board exam', 'respiratory therapist licensure exam'],
+};
 
 /** Resolve a group's exam names against the rule data. Throws on a stale matcher. */
 export function resolveGroup(
@@ -297,7 +317,7 @@ export function examSearchTerms(examName: string): string[] {
       }
     }
   }
-  return [examName, ...(searchIndex.get(examName) ?? [])];
+  return [examName, ...(searchIndex.get(examName) ?? []), ...(EXTRA_SEARCH_ALIASES[examName] ?? [])];
 }
 
 /** True when `query` (any spacing/casing) is a substring of one of the exam's search terms. */

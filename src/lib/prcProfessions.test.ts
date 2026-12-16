@@ -63,6 +63,15 @@ describe('PRC table search', () => {
     expect(hits('ChE')).toContain('Chemical Engineers (2nd exam)');
     expect(hits('vet')).toEqual(['Veterinarians']);
     expect(hits('RND')).toEqual(['Nutritionist-Dietitians']);
+    expect(hits('MPLE')).toContain('Master Plumbers');
+    expect(hits('MPLE')).toContain('Master Plumbers (2nd exam)');
+    expect(hits('master plumber')).toEqual(['Master Plumbers', 'Master Plumbers (2nd exam)']);
+    expect(hits('RTLE')).toEqual(['Respiratory Therapists', 'Respiratory Therapists (2nd exam)']);
+    expect(hits('respiratory therapy')).toEqual(['Respiratory Therapists', 'Respiratory Therapists (2nd exam)']);
+    expect(hits('chem tech')).toEqual(['Chemical Technicians']);
+    expect(hits('ChemTech')).toEqual(['Chemical Technicians']);
+    expect(hits('RME')).toContain('Registered Master Electricians');
+    expect(hits('AgLE')).toEqual(['Agriculturists']);
   });
 
   it('ignores spacing, punctuation and case', () => {
