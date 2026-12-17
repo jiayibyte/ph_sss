@@ -3,7 +3,7 @@
   "rule_version": "Labor Code of the Philippines / PD 851 / DOLE Handbook on Workers' Statutory Monetary Benefits",
   "effective_from": "2026-01-01",
   "effective_to": null,
-  "last_verified": "2026-10-08",
+  "last_verified": "2026-12-17",
   "official_source_url": "https://bwc.dole.gov.ph/",
   "official_source_label": "DOLE — Bureau of Working Conditions (bwc.dole.gov.ph)"
  },
@@ -40,7 +40,11 @@
   "divisor": 12,
   "min_service_months": 1,
   "deadline": "December 24",
-  "tax_exempt_cap": 90000
+  "tax_exempt_cap": 90000,
+  "advisory_label": "DOLE Labor Advisory No. 21, s. 2026",
+  "advisory_date": "2026-11-06",
+  "advisory_url": "https://dole.gov.ph/php_assets/uploads/2026/11/LA-21-26-Guidelines-on-the-Payment-of-Thirteenth-Month-Pay.pdf",
+  "compliance_report_deadline": "January 15, 2027"
  },
  "final_pay": {
   "release_days": 30,

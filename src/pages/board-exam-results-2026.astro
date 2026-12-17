@@ -103,7 +103,9 @@ const faqs = [
           .slice(0, 5)
           .map((e) => `${e.exam} (${e.dates_display}) — target ${fmt(e.results_target)}`)
           .join('; ')}. Targets are the dates printed in PRC Resolution No. 2113, s. 2025; the actual release is announced on prc.gov.ph.`
-      : `Every ${year} exam with a target date has been released or its target has passed; see the table for exams still awaiting PRC's announcement.`,
+      : pending.length === 0
+        ? `None — PRC has released official results for all ${exams.length} scheduled ${year} examinations, closing with Radiologic & X-Ray Technologists on ${fmt(latest.results_released)}. For upcoming sittings and LERIS filing windows, check the 2027 PRC Board Exam Schedule.`
+        : `Every ${year} exam with a target date has been released or its target has passed; see the table for exams still awaiting PRC's announcement.`,
   },
   {
     q: 'What happens after I pass?',
@@ -190,37 +192,51 @@ const faqs = [
     headline, counted from the last exam day.{releasedNoStats.length > 0 && ` ${releasedNoStats.map((e) => e.exam).join(', ')}: released with the paired examination above.`}
   </p>
 
-  <h2>Exams Without a Recorded Result Yet</h2>
-  <div class="table-scroll">
-    <table>
-      <thead>
-        <tr><th>Examination</th><th>Exam dates</th><th>Target release date</th><th></th></tr>
-      </thead>
-      <tbody>
-        {pending.map((e) => {
-          const href = hrefFor(e.exam);
-          return (
-            <tr>
-              <td>{href ? <a href={href}>{e.exam}</a> : e.exam}{e.note && <div class="text-xs text-ink-soft">{e.note}</div>}</td>
-              <td>{e.dates_display}</td>
-              <td>
-                {e.results_target ? fmt(e.results_target) : 'To be announced'}
-                {e.first_date < today && (!e.results_target || e.results_target < today) && (
-                  <span class="text-ink-soft"> — exam held; not yet recorded here, check prc.gov.ph</span>
-                )}
-              </td>
-              <td class="text-xs">{e.first_date >= today && <a href={icsPath(year, e)}>Add to calendar</a>}</td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
-  </div>
-  <p>
-    Target dates are those printed in PRC Resolution No. 2113, s. 2025. PRC often releases earlier than the target (the
-    February PNLE came out 13 days early) and occasionally later; the actual release is announced only on prc.gov.ph.
-    The full schedule with filing windows is on the <a href="/prc-board-exam-schedule/">PRC Board Exam Schedule {year}</a>.
-  </p>
+  {pending.length > 0 ? (
+    <Fragment>
+      <h2>Exams Without a Recorded Result Yet</h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Examination</th><th>Exam dates</th><th>Target release date</th><th></th></tr>
+          </thead>
+          <tbody>
+            {pending.map((e) => {
+              const href = hrefFor(e.exam);
+              return (
+                <tr>
+                  <td>{href ? <a href={href}>{e.exam}</a> : e.exam}{e.note && <div class="text-xs text-ink-soft">{e.note}</div>}</td>
+                  <td>{e.dates_display}</td>
+                  <td>
+                    {e.results_target ? fmt(e.results_target) : 'To be announced'}
+                    {e.first_date < today && (!e.results_target || e.results_target < today) && (
+                      <span class="text-ink-soft"> — exam held; not yet recorded here, check prc.gov.ph</span>
+                    )}
+                  </td>
+                  <td class="text-xs">{e.first_date >= today && <a href={icsPath(year, e)}>Add to calendar</a>}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Target dates are those printed in PRC Resolution No. 2113, s. 2025. PRC often releases earlier than the target (the
+        February PNLE came out 13 days early) and occasionally later; the actual release is announced only on prc.gov.ph.
+        The full schedule with filing windows is on the <a href="/prc-board-exam-schedule/">PRC Board Exam Schedule {year + 1}</a>.
+      </p>
+    </Fragment>
+  ) : (
+    <Fragment>
+      <h2>All {year} PRC Board Exam Results Recorded — Next Up: {year + 1}</h2>
+      <p>
+        PRC has released official results for every scheduled {year} examination tracked on this page, concluding with the
+        December {year} Radiologic &amp; X-Ray Technologists releases on {fmt(latest.results_released)}. For upcoming exam
+        dates, LERIS filing windows, and countdown cards under PRC Resolution No. 2270, s. 2026, see the
+        <a href="/prc-board-exam-schedule/">PRC Board Exam Schedule {year + 1}</a>.
+      </p>
+    </Fragment>
+  )}
 
   <h2>How to Read a PRC Results Release</h2>
   <ul>

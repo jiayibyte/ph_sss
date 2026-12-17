@@ -49,6 +49,10 @@ describe('PRC calendar feeds', () => {
     expect(letIcs.replace(/\r\n /g, '')).toContain('95\\,665 of 132\\,211 passed (72.36%)');
     expect(letIcs).toContain('DTSTART;VALUE=DATE:20270201');
     expect(letIcs).toContain('DTSTART;VALUE=DATE:20270321');
+    // RadTech feed carries Dec 16, 2026 released results (3,306 of 4,821 = 68.57%)
+    const radIcs = feedIcs(findFeed('radtech'));
+    expect(radIcs).toContain('DTSTART;VALUE=DATE:20261216');
+    expect(radIcs.replace(/\r\n /g, '')).toContain('3\\,306 of 4\\,821 passed (68.57%)');
     // psychometrician page uses only the Psychometricians row of the psychology group across all years
     const psych = feedRows(findFeed('psychometrician'));
     expect(psych.map((r) => `${r.rules.year}:${r.exam.exam}`)).toEqual(['2026:Psychometricians', '2027:Psychometricians']);

@@ -113,10 +113,16 @@ const faqs = [
 
   <h2>13th Month Pay {holidayRules.year} Deadline: {deadlineLong}</h2>
   <p>
-    PD 851 requires the full 13th month pay on or before <strong>December 24</strong>. In
+    PD 851 and
+    <a href={laborRules.thirteenth_month.advisory_url} target="_blank" rel="noopener">
+      {laborRules.thirteenth_month.advisory_label}
+    </a>
+    require the full 13th month pay on or before <strong>December 24</strong>. In
     {holidayRules.year} that is <strong>{deadlineLong}</strong>.{deadlineHolidayNote} Paying it in
     two parts — commonly half in June and the rest in December — is allowed as long as the whole
-    amount is paid by the deadline.
+    amount is paid by the deadline. Under the advisory, no request for exemption or deferment is
+    allowed, and private-sector employers must submit their online compliance report to DOLE on or
+    before <strong>{laborRules.thirteenth_month.compliance_report_deadline}</strong>.
   </p>
   <p>
     <strong>Government employees</strong> are not covered by PD 851. Their equivalent is the
@@ -234,8 +240,12 @@ const faqs = [
 
   <h2>Official Source</h2>
   <p>
-    Presidential Decree 851 and the DOLE guidelines on 13th month pay (reiterated in DOLE's annual
-    Labor Advisory each year). Last verified
+    Presidential Decree 851 and
+    <a href={laborRules.thirteenth_month.advisory_url} target="_blank" rel="noopener">
+      {laborRules.thirteenth_month.advisory_label}
+    </a>
+    (signed {new Date(laborRules.thirteenth_month.advisory_date + 'T00:00:00').toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}).
+    Last verified
     {new Date(meta.last_verified + 'T00:00:00').toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' })}
     against the
     <a href="https://bwc.dole.gov.ph/" target="_blank" rel="noopener">DOLE Bureau of Working Conditions</a>

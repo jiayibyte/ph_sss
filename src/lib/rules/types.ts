@@ -314,6 +314,10 @@ export interface LaborRules {
     min_service_months: number;
     deadline: string;
     tax_exempt_cap: number;
+    advisory_label?: string;
+    advisory_date?: string;
+    advisory_url?: string;
+    compliance_report_deadline?: string;
   };
   final_pay: { release_days: number; coe_days: number };
   /** RA 10361 (Batas Kasambahay) parameters for the kasambahay page and calculator. */
