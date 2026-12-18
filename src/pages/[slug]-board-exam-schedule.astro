@@ -121,6 +121,9 @@ const soonTitle = (() => {
   const dates = next.dates_display.replace(/, \d{4}.*$/, '');
   const head = `${page.headingName} ${month} ${year} Schedule: ${dates}`;
   const variants = [
+    filingOpen && next.application_deadline
+      ? `${page.headingName} ${year} Schedule & Filing: ${dates}`
+      : null,
     next.results_target ? `${head}, Results ${fmtShort(next.results_target).replace(/, \d{4}$/, '')} (Target)` : null,
     `${head} + Results Date`,
     head,

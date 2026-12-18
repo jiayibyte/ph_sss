@@ -74,7 +74,7 @@ const secondMonth = monthOf(second.first_date);
 const checkedLabel = fmt(scheduleStatus.checked_on);
 
 const titleCandidates = [
-  `PNLE ${year} Nursing Board Exam: Dates, LERIS Filing & TOS`,
+  `PNLE ${year} Schedule: Nursing Board Exam Dates & LERIS Filing`,
   `PNLE ${year} Nursing Board Exam Schedule & Filing Dates`,
 ];
 const title = allHeld
@@ -85,7 +85,7 @@ if (title.length > 65) throw new Error(`nursing page title is ${title.length} ch
 const noFebLead = firstMonth !== 'February' ? `No Feb ${year} exam — ` : '';
 const description = allHeld
   ? `All ${year} PNLE rounds are done. Check ${year} nursing results, ${historyFrom}–${historyTo} pass rates, requirements and ${nextYear} schedule status.`
-  : `Official ${year} PNLE (PRC Res. 2270): ${noFebLead}${firstMonth} & ${secondMonth} exam dates, live countdown card, LERIS filing, Enhanced TOS & pass rates.`;
+  : `Official ${year} PNLE (NLE) schedule Philippines (PRC Res. 2270): ${noFebLead}${firstMonth} & ${secondMonth} exam dates, LERIS filing, countdown & pass rates.`;
 if (description.length > 158) throw new Error(`nursing page description is ${description.length} chars (max 158): ${description}`);
 
 /* Direct 1-hop links from our highest-traffic PRC page to high-demand 2027 exam guides (dates pulled from 2027.json). */
