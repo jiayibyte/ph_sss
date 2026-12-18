@@ -79,8 +79,8 @@ const faqs = [
 ---
 
 <ToolPageLayout
-  title={next ? `Salary Grade Table ${Y}–${next.year} – EO 64 Tranche 4 Rates` : `Salary Grade Table ${Y} – Government Salary (EO 64, SSL)`}
-  description={`Salary grades 1–33, Steps 1–8, for ${Y}${next ? ` & ${next.year} (Tranche 4)` : ''} under EO No. 64: SG 1 ${peso(s(cur, 1))}, Teacher I (SG 11) ${peso(s(cur, 11))}, Nurse I (SG 15) ${peso(s(cur, 15))}.`}
+  title={next ? `Salary Grade Table ${Y} vs ${next.year} | SG 1–33 & Step 1 Increases` : `Salary Grade Table ${Y} – Government Salary (EO 64, SSL)`}
+  description={`Find SG 1–33 for Philippine government employees. See ${Y} Steps 1–8${next ? `, compare ${next.year} Step 1 pay` : ''} and estimate monthly take-home pay by grade.`}
   path="/salary-grade-table/"
   h1={next ? `Salary Grade Table ${Y}–${next.year} (EO 64 Government Rates)` : `Salary Grade Table ${Y} for Government Employees`}
   faqs={faqs}
@@ -91,7 +91,7 @@ const faqs = [
       Under <strong>{ssl.order}</strong>, civilian government employees earn from <strong>{peso(s(cur, 1))}</strong> a month
       (Salary Grade 1, Step 1) to {peso(s(cur, 33, 2))} (SG 33, Step 2) in {Y}. A <strong>Teacher I (SG 11)</strong> starts at
       {' '}<strong>{peso(s(cur, 11))}</strong> and a <strong>Nurse I (SG 15)</strong> at {peso(s(cur, 15))}.
-      {next && <Fragment> The final tranche takes effect on <strong>January 1, {next.year}</strong>: SG 1 becomes {peso(s(next, 1))} and SG 11 {peso(s(next, 11))}.</Fragment>}
+      {next && <Fragment> From <strong>January 1, {next.year}</strong>, Step 1 rises to {peso(s(next, 11))} for Teacher I and {peso(s(next, 15))} for Nurse I. <a href="#step-one">Compare all Step 1 increases</a>.</Fragment>}
       {' '}On top of the basic salary: {peraAmt.replace(' a month', '')} PERA a month, a mid-year and a year-end bonus of one month each, and a ₱5,000 cash gift.
     </p>
   </Fragment>
@@ -119,7 +119,7 @@ const faqs = [
     </table>
   </div>
 
-  <h2>Step 1 Salary by Year{prev ? ` (${prev.year}–${next ? next.year : Y})` : ''}</h2>
+  <h2 id="step-one">Step 1 Salary by Year{prev ? ` (${prev.year}–${next ? next.year : Y})` : ''}</h2>
   <div class="table-scroll">
     <table>
       <thead>

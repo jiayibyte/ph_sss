@@ -181,6 +181,29 @@ export function optimizeLongWeekends(
   return { year, naturalBreaks, bridges };
 }
 
+/** Selected options can overlap, especially across Christmas and New Year. */
+export function mergeLeaveBreaks(selected: LeaveBridge[]): LeaveBridge[] {
+  const runs: LeaveBridge[] = [];
+  for (const b of [...selected].sort((a, b) => a.start.localeCompare(b.start))) {
+    const last = runs.at(-1);
+    if (!last || toMs(b.start) > toMs(last.end) + DAY_MS) {
+      runs.push({ ...b });
+      continue;
+    }
+    const end = b.end > last.end ? b.end : last.end;
+    const leaveDates = [...new Set([...last.leaveDates, ...b.leaveDates])].sort();
+    const holidays = [...new Map([...last.holidays, ...b.holidays].map(h => [h.date, h])).values()];
+    const totalDays = (toMs(end) - toMs(last.start)) / DAY_MS + 1;
+    runs[runs.length - 1] = {
+      id: last.start + '_' + end + '_' + leaveDates.length,
+      start: last.start, end, totalDays, leaveDates, holidays,
+      leaveCount: leaveDates.length,
+      leverage: Math.round(totalDays * 10 / leaveDates.length) / 10,
+    };
+  }
+  return runs;
+}
+
 /** Generate an RFC 5545 .ics file containing all-day VL reminders for the selected bridges. */
 export function buildLeavePlanIcs(year: number, bridges: LeaveBridge[]): string {
   const nextDay = (iso: string): string => toIso(toMs(iso) + DAY_MS).replace(/-/g, '');
@@ -195,7 +218,7 @@ export function buildLeavePlanIcs(year: number, bridges: LeaveBridge[]): string 
     `X-WR-CALNAME:PH ${year} Long Weekend Leave Plan (AyTool)`,
   ];
 
-  for (const b of bridges) {
+  for (const b of mergeLeaveBreaks(bridges)) {
     const holidayNames = b.holidays.map((h) => h.name.replace(/ \(.*\)$/, '')).join(' + ');
     const vlList = b.leaveDates.join(', ');
     lines.push(

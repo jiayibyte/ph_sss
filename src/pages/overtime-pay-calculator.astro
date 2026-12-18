@@ -29,10 +29,8 @@ const pct = (n: number) => `${Math.round(n * 1000) / 10}%`;
 const otOrd = pct(labor.worked_multiplier.ordinary * labor.ot_factor.ordinary);
 const otRest = pct(labor.worked_multiplier['rest-day'] * labor.ot_factor['rest-day']);
 const otHol = pct(labor.worked_multiplier['regular-holiday'] * labor.ot_factor['regular-holiday']);
-const otHolRest = pct(labor.worked_multiplier['regular-holiday-rest-day'] * labor.ot_factor['regular-holiday-rest-day']);
-const ndPct = pct(labor.night_diff.rate);
-const pageTitle = `Overtime Pay Calculator Philippines 2026–2027 (${otOrd}–${otHol})`;
-const pageDescription = `Free 2026–2027 DOLE OT calculator: ${otOrd} ordinary, ${otRest} rest/special, ${otHol} holiday, ${otHolRest} holiday+rest, +${ndPct} night diff. Daily/monthly & ₱${ncrDaily.toLocaleString('en-PH')} NCR table.`;
+const pageTitle = `Overtime Pay Calculator Philippines | Hourly, Daily & Monthly`;
+const pageDescription = `Enter your pay and OT hours to estimate extra pay in pesos. Compare ordinary days (${otOrd}), rest days (${otRest}) and regular holidays (${otHol}). Add night hours.`;
 if (pageTitle.length > 65) throw new Error(`overtime title is ${pageTitle.length} chars (max 65): ${pageTitle}`);
 if (pageDescription.length > 158) throw new Error(`overtime description is ${pageDescription.length} chars (max 158): ${pageDescription}`);
 const faqs = [
@@ -46,7 +44,7 @@ const faqs = [
   },
   {
     q: 'How do I get my hourly rate from my monthly salary?',
-    a: 'Divide your daily rate by 8. If you only know your monthly salary, the usual conversion is (monthly salary × 12) ÷ number of paid working days per year ÷ 8 — commonly 313 days for Mon–Sat schedules or 261 for Mon–Fri. Your HR’s divisor governs; the calculator’s monthly option uses 313 as an approximation.',
+    a: 'Divide your daily rate by 8. If you only know your monthly salary, the usual conversion is (monthly salary × 12) ÷ number of paid working days per year ÷ 8 — commonly 313 days for Mon–Sat schedules or 261 for Mon–Fri. Your HR’s divisor governs; the calculator’s monthly option uses 313 as an approximation. If your employer uses another divisor, enter your actual hourly rate.',
   },
   {
     q: 'Is overtime on a night shift paid more?',
@@ -89,13 +87,10 @@ const faqs = [
 >
   <Fragment slot="answer">
     <p>
-      Overtime pay in the Philippines is your hourly rate <strong>plus at least 25% for work
-      beyond 8 hours on an ordinary day (125%)</strong>, and the day's premium rate
-      <strong>plus 30%</strong> on rest days, special days and holidays — e.g., 169% on a rest
-      day and 260% on a regular holiday. On the NCR minimum wage of {peso(ncrDaily)} a day, one
-      ordinary-day OT hour is <strong>{peso(ncrRow.ordinary)}</strong>. Enter your rate, day type
-      and OT hours below for the exact breakdown, or find your daily rate in the
-      <a href="#ot-per-daily-rate">overtime-per-hour table</a>.
+      Enter your hourly, daily or monthly pay, then choose the day type and overtime hours.
+      At <strong>{peso(ncrDaily)} a day</strong>, one extra hour pays <strong>{peso(ncrRow.ordinary)}</strong>
+      on an ordinary day, {peso(ncrRow.rest)} on a rest day or {peso(ncrRow.holiday)} on a regular holiday,
+      before any night differential. <a href="#ot-per-daily-rate">Compare daily rates</a>.
     </p>
   </Fragment>
 

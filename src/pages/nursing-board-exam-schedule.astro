@@ -43,10 +43,7 @@ const fmt = (d: string | null | undefined): string =>
 const today = todayInManila();
 const upcoming = rounds.filter((r) => lastExamDate(r) >= today);
 const next = upcoming[0];
-const inProgress = next ? next.first_date < today : false;
 const allHeld = !next;
-const filingNotYetOpen = !!(next?.application_start && next.application_start > today);
-const filingOpen = !!(next?.application_deadline && !filingNotYetOpen && next.application_deadline >= today);
 
 /* PNLE results history (src/data/prc/pnle-history.json — every row from a PRC press release). */
 const historyRounds = pnleHistory.rounds;
@@ -73,7 +70,12 @@ const firstMonth = monthOf(first.first_date);
 const secondMonth = monthOf(second.first_date);
 const checkedLabel = fmt(scheduleStatus.checked_on);
 
+const sitting = (r: PrcExamEntry) => r.dates_display.replace(`, ${year}`, '');
+const monthDay = (iso: string | null | undefined) => iso
+  ? new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
+  : 'TBA';
 const titleCandidates = [
+  `PNLE ${year} Schedule: ${sitting(first)} & ${sitting(second)} | Filing Dates`,
   `PNLE ${year} Schedule: Nursing Board Exam Dates & LERIS Filing`,
   `PNLE ${year} Nursing Board Exam Schedule & Filing Dates`,
 ];
@@ -82,10 +84,9 @@ const title = allHeld
   : (titleCandidates.find((t) => t.length <= 65) ?? titleCandidates[1]);
 if (title.length > 65) throw new Error(`nursing page title is ${title.length} chars (max 65): ${title}`);
 
-const noFebLead = firstMonth !== 'February' ? `No Feb ${year} exam — ` : '';
 const description = allHeld
   ? `All ${year} PNLE rounds are done. Check ${year} nursing results, ${historyFrom}–${historyTo} pass rates, requirements and ${nextYear} schedule status.`
-  : `Official ${year} PNLE (NLE) schedule Philippines (PRC Res. 2270): ${noFebLead}${firstMonth} & ${secondMonth} exam dates, LERIS filing, countdown & pass rates.`;
+  : `Philippine nursing board exam ${year}: LERIS deadlines are ${monthDay(first.application_deadline)} (${firstMonth}) and ${monthDay(second.application_deadline)} (${secondMonth}). Check requirements and PRC result targets.`;
 if (description.length > 158) throw new Error(`nursing page description is ${description.length} chars (max 158): ${description}`);
 
 /* Direct 1-hop links from our highest-traffic PRC page to high-demand 2027 exam guides (dates pulled from 2027.json). */
@@ -238,7 +239,7 @@ const faqs = [
   title={title}
   description={description}
   path="/nursing-board-exam-schedule/"
-  h1={allHeld ? `PNLE ${year} Results & ${nextYear} Schedule Status` : `Nursing Board Exam (PNLE) Schedule ${year}`}
+  h1={allHeld ? `PNLE ${year} Results & ${nextYear} Schedule Status` : `PNLE ${year} Schedule and Nursing Board Exam Filing Dates`}
   faqs={faqs}
   related={['prc', 'letSchedule', 'criminologySchedule', 'physicianSchedule']}
   isApp={false}
@@ -255,32 +256,31 @@ const faqs = [
   }]}
 >
   <Fragment slot="answer">
-    {next ? (
-      <p>
-        The official {year} <strong>Philippine Nurse Licensure Examination (PNLE)</strong> schedule under{' '}
-        <strong>PRC Resolution No. 2270, s. 2026</strong> (signed November 24, 2026) returns to{' '}
-        <strong>{firstMonth} and {secondMonth}</strong>: <strong>{first.dates_display}</strong> (filing{' '}
-        {fmt(first.application_start)} to {fmt(first.application_deadline)}) and{' '}
-        <strong>{second.dates_display}</strong> (filing {fmt(second.application_start)} to{' '}
-        {fmt(second.application_deadline)}).{' '}
-        <strong>{inProgress ? 'Under way now' : 'Next round'}: {next.dates_display}</strong> —{' '}
-        {filingNotYetOpen
-          ? `filing opens ${fmt(next.application_start)} and closes ${fmt(next.application_deadline)}.`
-          : filingOpen
-            ? `filing is open until ${fmt(next.application_deadline)}.`
-            : `filing closed ${fmt(next.application_deadline)}.`}{' '}
-        Target results date: {fmt(next.results_target)}.
-      </p>
-    ) : (
-      <p>
-        <strong>Both {year} PNLE rounds have been held</strong> ({first.dates_display} and {second.dates_display}).
-        Check PRC announcements for the {nextYear} schedule.
-      </p>
-    )}
+    <div id="pnle-2027" class="grid gap-2 sm:grid-cols-2">
+      {rounds.map((r) => (
+        <section class="rounded-lg border border-line bg-surface-soft px-3 py-2 text-sm">
+          <div class="flex items-center justify-between gap-2">
+            <strong class="text-base text-ink">{r.dates_display}</strong>
+            {lastExamDate(r) >= today && <a href={icsPath(year, r)} aria-label={`Save ${r.dates_display} exam and filing deadline`}>Save .ics</a>}
+          </div>
+          <div>LERIS filing <strong>{monthDay(r.application_start)} – {monthDay(r.application_deadline)}</strong></div>
+          <div>{r.results_released ? 'Results released' : 'Target results'} {fmt(r.results_released ?? r.results_target)}</div>
+        </section>
+      ))}
+    </div>
+    <p>
+      {next && <strong>{monthOf(next.first_date)} exam: </strong>}
+      {!next ? `Both ${year} exams have ended.`
+        : next.application_start && next.application_start > today
+          ? `Filing opens ${fmt(next.application_start)}.`
+          : next.application_deadline && next.application_deadline >= today
+            ? `Apply in LERIS by ${fmt(next.application_deadline)}.`
+            : 'Filing has closed.'}
+      {' '}<a href={meta.official_source_url} target="_blank" rel="noopener">Check the PRC schedule</a>
+    </p>
     {allHeld && <PrcScheduleStatus name="PNLE" />}
-    <PrcSubscribe slug="nursing" name="PNLE" nextYear={nextYear} upcoming={!allHeld} />
     <nav class="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold" aria-label="PNLE quick links">
-      <a href="#pnle-2027">{year} exam dates &amp; deadlines</a>
+      <a href="#pnle-centers">Testing centers</a>
       <a href="#pnle-requirements">Documents to prepare</a>
       <a href="#how-to-apply-for-the-pnle-leris">LERIS application steps</a>
       <a href="#pnle-results-history-2019-2026-pass-rates-exam-months-and-re">2019–2026 pass rates</a>
@@ -297,46 +297,10 @@ const faqs = [
     />
   </Fragment>
 
-  <h2 id="pnle-2027">PNLE {year} Exam Dates and Deadlines</h2>
-  <div class="table-scroll">
-    <table>
-      <thead>
-        <tr>
-          <th>Round</th>
-          <th>Exam dates</th>
-          <th>Application window</th>
-          <th>Results</th>
-        </tr>
-      </thead>
-      <tbody>
-        {
-          rounds.map((r, i) => (
-            <tr>
-              <td>{i + 1}</td>
-              <td>
-                <strong>{r.dates_display}</strong>
-                {lastExamDate(r) >= today && (
-                  <div class="text-xs">
-                    <a href={icsPath(year, r)}>Add to calendar</a>
-                  </div>
-                )}
-              </td>
-              <td>
-                {fmt(r.application_start)} – {fmt(r.application_deadline)}
-              </td>
-              <td>
-                {r.results_released
-                  ? `Released ${fmt(r.results_released)}`
-                  : `${fmt(r.results_target)} (target)`}
-              </td>
-            </tr>
-          ))
-        }
-      </tbody>
-    </table>
-  </div>
+  <h2 id="pnle-centers">PNLE {year} Testing Centers and Filing</h2>
+  <PrcSubscribe slug="nursing" name="PNLE" nextYear={nextYear} upcoming={!allHeld} />
   <p>
-    <strong>Testing centers ({year}):</strong> Resolution No. 2270, s. 2026 lists 21 testing centers for the{' '}
+    Resolution No. 2270, s. 2026 lists 21 testing centers for the{' '}
     {firstMonth} sitting and 25 testing centers for the {secondMonth} sitting (adding Calapan, Pampanga,
     Cabanatuan and Santiago, Isabela). Verify the active center list inside LERIS when you file.
   </p>
@@ -355,8 +319,8 @@ const faqs = [
     Specifications (TOS) and examination program issued before your sitting.
   </p>
   <p>
-    Looking for another profession? See the complete{' '}
-    <a href="/prc-board-exam-schedule/">PRC Board Exam Schedule {year}</a> — all{' '}
+    Looking for another profession? Search the{' '}
+    <a href="/prc-board-exam-schedule/">PRC Board Exam Schedule {year}</a> — {' '}
     {prcRules.exams.length} licensure exams, searchable, with the same filing windows and result
     targets.{otherExams.length > 0 && (
       <Fragment>

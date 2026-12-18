@@ -3,6 +3,7 @@ import type { HolidayLike } from '../lib/longWeekends';
 import {
   REST_DAY_PRESETS,
   buildLeavePlanIcs,
+  mergeLeaveBreaks,
   optimizeLongWeekends,
 } from '../lib/leaveOptimizer';
 import { trackCalculatorUse } from './shared/track';
@@ -44,8 +45,9 @@ export default function LeaveOptimizer({ year, holidays, proclamationLabel }: Pr
     [plan.bridges, deselected],
   );
 
-  const totalVlUsed = selectedBridges.reduce((sum, b) => sum + b.leaveCount, 0);
-  const totalDaysUnlocked = selectedBridges.reduce((sum, b) => sum + b.totalDays, 0);
+  const breaks = mergeLeaveBreaks(selectedBridges);
+  const totalVlUsed = breaks.reduce((sum, b) => sum + b.leaveCount, 0);
+  const totalDaysUnlocked = breaks.reduce((sum, b) => sum + b.totalDays, 0);
 
   const toggleBridge = (id: string) => {
     trackCalculatorUse('holiday-leave-optimizer');
@@ -70,9 +72,9 @@ export default function LeaveOptimizer({ year, holidays, proclamationLabel }: Pr
     trackCalculatorUse('holiday-leave-optimizer');
     const lines = [
       `Philippine ${year} Long Weekend Leave Plan (${preset.label})`,
-      `Total: ${totalVlUsed} VL day(s) → ${totalDaysUnlocked} consecutive vacation days`,
+      `Total: ${totalVlUsed} VL day(s) → ${totalDaysUnlocked} days off across ${breaks.length} separate break(s)`,
       '',
-      ...selectedBridges.map(
+      ...breaks.map(
         (b) =>
           `• ${fmtDay(b.start)} – ${fmtDay(b.end)} (${b.totalDays} days): File ${b.leaveCount} VL on ${b.leaveDates.map(fmtDay).join(', ')} [${b.holidays.map((h) => plainName(h.name)).join(' + ')}]`,
       ),
@@ -84,7 +86,7 @@ export default function LeaveOptimizer({ year, holidays, proclamationLabel }: Pr
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2200);
     } catch {
-      // Ignore if clipboard blocked
+      setCopied(false);
     }
   };
 
@@ -115,7 +117,6 @@ export default function LeaveOptimizer({ year, holidays, proclamationLabel }: Pr
             value={presetId}
             onChange={(e) => {
               setPresetId((e.target as HTMLSelectElement).value);
-              setDeselected({});
               trackCalculatorUse('holiday-leave-optimizer');
             }}
           >
@@ -128,7 +129,7 @@ export default function LeaveOptimizer({ year, holidays, proclamationLabel }: Pr
         </div>
         <div>
           <span class="mb-1 block text-xs font-semibold text-ink-soft">
-            Max VL days per trip
+            Max VL days per option
           </span>
           <div class="flex gap-2">
             {[
@@ -141,7 +142,6 @@ export default function LeaveOptimizer({ year, holidays, proclamationLabel }: Pr
                 type="button"
                 onClick={() => {
                   setMaxLeave(opt.v);
-                  setDeselected({});
                   trackCalculatorUse('holiday-leave-optimizer');
                 }}
                 class={`flex-1 rounded-lg border px-2.5 py-2 text-xs font-semibold transition ${
@@ -162,8 +162,10 @@ export default function LeaveOptimizer({ year, holidays, proclamationLabel }: Pr
         <strong class="text-accent-strong">{totalVlUsed} VL day{totalVlUsed === 1 ? '' : 's'}</strong>{' '}
         to unlock{' '}
         <strong class="text-accent-strong">{totalDaysUnlocked} total vacation days</strong> across{' '}
-        {selectedBridges.length} break{selectedBridges.length === 1 ? '' : 's'} (plus{' '}
-        {plan.naturalBreaks.length} natural 0-VL long weekends).
+        {breaks.length} break{breaks.length === 1 ? '' : 's'}.
+        {breaks.length < selectedBridges.length && (
+          <span class="mt-1 block text-xs">Overlapping or adjacent dates count as one break. Combining options can require more leave than a single option.</span>
+        )}
       </div>
 
       {plan.bridges.length > 0 ? (
@@ -213,6 +215,7 @@ export default function LeaveOptimizer({ year, holidays, proclamationLabel }: Pr
       <div class="mt-4 flex flex-wrap items-center gap-2">
         <button
           type="button"
+          data-track="ics"
           disabled={selectedBridges.length === 0}
           onClick={handleDownloadIcs}
           class="rounded-lg bg-accent px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-accent-strong disabled:opacity-40"

@@ -8,7 +8,7 @@ import prc2026 from '../data/prc/2026.json';
 import { PRC_PROFESSIONS, resolveGroup, scheduleSentence } from '../lib/prcProfessions';
 import type { PrcExamEntry, PrcRules } from '../lib/rules/types';
 import { SITE } from '../../site.config';
-import { educationEvents, lastExamDate } from '../lib/prcCalendar';
+import { educationEvents } from '../lib/prcCalendar';
 import { todayInManila } from '../lib/today.mjs';
 import { PROFESSION_PAGES } from '../lib/prcProfessionPages';
 import { TOOL_PAGES } from '../lib/pages';
@@ -52,22 +52,21 @@ const fmtShortDate = (d: string | null | undefined): string =>
   d ? new Date(d + 'T00:00:00').toLocaleDateString('en-PH', { month: 'short', day: 'numeric' }) : 'TBA';
 const in14 = new Date(Date.parse(`${today}T00:00:00Z`) + 14 * 86_400_000).toISOString().slice(0, 10);
 const allExams = [...(prc2026.exams as PrcExamEntry[]), ...(prcRules.exams as PrcExamEntry[])];
-const remainingPrev = (prc2026.exams as PrcExamEntry[]).filter((e) => lastExamDate(e) >= today);
 const filingOpenNow = (prcRules.exams as PrcExamEntry[])
   .filter((e) => e.application_start && e.application_deadline && e.application_start <= today && e.application_deadline >= today)
   .sort((a, b) => a.application_deadline!.localeCompare(b.application_deadline!))
-  .slice(0, 6);
+  .slice(0, 3);
 const comingUp = upcomingExams(allExams, today, 45)
   .filter((u) => u.href || u.entry.first_date <= in14)
-  .slice(0, 10)
+  .slice(0, 3)
   .map((u, i, all) => ({
     ...u,
     text: `${noYear(u.entry.dates_display)}${u.inProgress ? ' (under way)' : ''}${i < all.length - 1 ? ';' : '.'}`,
   }));
-const pageTitle = `PRC Board Exam Schedule ${year}: Search All ${prcRules.exams.length} Exams & Filing`;
+const pageTitle = `PRC Board Exam Schedule ${year} | Dates & Filing Deadlines`;
 if (pageTitle.length > 65) throw new Error(`prc hub title is ${pageTitle.length} chars (max 65): ${pageTitle}`);
 
-const description = `Search all ${prcRules.exams.length} official ${year} PRC exam dates, LERIS filing deadlines & results (PNLE, LET, CPALE, RME, MPLE, RTLE, RadTech). Free .ics/CSV.`;
+const description = `Find your exam by profession or month. Check LERIS opening dates, deadlines and target results for ${prcRules.exams.length} PRC exams in ${year}. Save a calendar reminder.`;
 if (description.length > 158) throw new Error(`prc hub description is ${description.length} chars (max 158): ${description}`);
 
 const datasetSchema = {
@@ -171,13 +170,9 @@ const faqs = [
   extraSchema={[datasetSchema, ...eventSchema]}
 >
   <Fragment slot="answer">
-    <p>
-      The official {year} PRC schedule of examination is <strong>PRC Resolution No. 2270, s. 2026</strong>{' '}
-      (signed November 24, 2026): <strong>{prcRules.exams.length} licensure examinations</strong> with their
-      LERIS filing windows and target result dates — search or filter them below. Looking for {prevYear} passing
-      rates (including the September {prevYear} LET released November 25, {prevYear})
-      {remainingPrev.length > 0 ? ` or the ${remainingPrev.length} remaining late-${prevYear} exams` : ''}? See{' '}
-      <a href="/board-exam-results-2026/">PRC Board Exam Results {prevYear}</a>.
+    <p>Search <strong>{prcRules.exams.length} PRC exams</strong> by name or month to find the filing window,
+      exam dates and target results. For other assessments, see the <a href={meta.official_source_url}>full PRC schedule</a>.
+      {' '}<a href="/board-exam-results-2026/">{prevYear} board exam results</a>.
     </p>
     {comingUp.length > 0 && (
       <p>
@@ -199,6 +194,9 @@ const faqs = [
         ))}
       </p>
     )}
+  </Fragment>
+  <Fragment slot="calculator">
+    <PrcScheduleTable client:idle />
     <nav class="prc-jump compact mt-3" aria-label="Exam guides">
       <ul>
         {guides.map((g) => (
@@ -208,10 +206,6 @@ const faqs = [
         ))}
       </ul>
     </nav>
-  </Fragment>
-
-  <Fragment slot="calculator">
-    <PrcScheduleTable client:idle />
     <div class="mt-6">
       <PrcExamCountdown
         client:idle

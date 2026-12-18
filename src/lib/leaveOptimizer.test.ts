@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import holidays2027 from '../data/holidays/2027.json';
-import { buildLeavePlanIcs, optimizeLongWeekends } from './leaveOptimizer';
+import { buildLeavePlanIcs, mergeLeaveBreaks, optimizeLongWeekends } from './leaveOptimizer';
 
 describe('2027 Philippine long weekend leave optimizer', () => {
   it('finds natural 0-VL long weekends and high-leverage 2027 VL bridges for Sat-Sun workers', () => {
@@ -50,4 +50,14 @@ describe('2027 Philippine long weekend leave optimizer', () => {
     expect(ics).toContain('DTSTART;VALUE=DATE:');
     expect(ics).toContain('END:VCALENDAR');
   });
+});
+
+it('counts Dec 24–27 only once for Sun–Mon workers and exports one year-end event', () => {
+  const { bridges } = optimizeLongWeekends(holidays2027.holidays, { restDays: [0, 1], maxLeaveDays: 3 });
+  const runs = mergeLeaveBreaks(bridges);
+  expect(runs.reduce((sum, b) => sum + b.totalDays, 0)).toBe(37);
+  expect(runs.at(-1)).toMatchObject({start: '2027-12-19', end: '2028-01-03', totalDays: 16, leaveCount: 5});
+  expect(buildLeavePlanIcs(2027, bridges).match(/BEGIN:VEVENT/g)).toHaveLength(5);
+  expect(mergeLeaveBreaks([...bridges].reverse())).toEqual(runs);
+  expect(mergeLeaveBreaks([])).toEqual([]);
 });

@@ -33,7 +33,7 @@ export const PRC_PROFESSIONS: ProfessionGroup[] = [
     heading: 'Nursing Board Exam (PNLE) 2027',
     navLabel: 'Nursing (PNLE)',
     exams: ['Nurses (PNLE)', 'Nurses (PNLE, 2nd exam)'],
-    aka: ['NLE', 'PNLE', 'nurse licensure exam', 'nursing board exam'],
+    aka: ['NLE', 'PNLE', 'nurse licensure exam', 'nursing board exam', 'nursing licensure exam'],
     href: '/nursing-board-exam-schedule/',
   },
   {
@@ -320,10 +320,13 @@ export function examSearchTerms(examName: string): string[] {
   return [examName, ...(searchIndex.get(examName) ?? []), ...(EXTRA_SEARCH_ALIASES[examName] ?? [])];
 }
 
-/** True when `query` (any spacing/casing) is a substring of one of the exam's search terms. */
-export function matchesExamQuery(exam: Pick<PrcExamEntry, 'exam'>, query: string): boolean {
-  const q = normalize(query);
-  if (q === '') return true;
+/** Match common schedule queries without showing a different exam year. */
+export function matchesExamQuery(exam: Pick<PrcExamEntry, 'exam' | 'first_date'>, query: string): boolean {
+  if (!query.trim()) return true;
+  const year = query.match(/\b20\d{2}\b/)?.[0];
+  if (year && !exam.first_date.startsWith(year + '-')) return false;
+  const q = normalize(query.replace(/\b(?:20\d{2}|schedule|dates?|philippines|prc|filing|for|of)\b/gi, ' ')) || normalize(query);
+  if (!q) return false;
   return examSearchTerms(exam.exam).some((t) => normalize(t).includes(q));
 }
 

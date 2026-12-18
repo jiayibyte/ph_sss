@@ -59,6 +59,10 @@ describe('PRC table search', () => {
     expect(hits('radtech')).toContain('Radiologic Technologists');
     expect(hits('accountancy')).toContain('Certified Public Accountants (CPALE)');
     expect(hits('PNLE')).toHaveLength(2);
+    expect(hits('PNLE 2027 schedule')).toEqual(hits('PNLE'));
+    expect(hits('nursing board exam 2027 schedule philippines')).toEqual(hits('PNLE'));
+    expect(hits('PNLE 2028 schedule')).toEqual([]);
+    expect(hits('nursing licensure exam 2027')).toEqual(hits('PNLE'));
     expect(hits('customs')).toEqual(['Customs Brokers']);
     expect(hits('ChE')).toContain('Chemical Engineers (2nd exam)');
     expect(hits('vet')).toEqual(['Veterinarians']);

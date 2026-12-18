@@ -131,7 +131,10 @@ const soonTitle = (() => {
   return variants.find((t): t is string => t !== null && t.length <= 65) ?? null;
 })();
 
-const title = resultsTitle ?? (allHeld ? heldTitle(page, year) : (soonTitle ?? page.title));
+const radtechTitle = page.slug === 'radtech' && next
+  ? `RadTech Board Exam ${year}: ${next.dates_display.replace(`, ${year}`, '')} | RTLE Filing & Results`
+  : null;
+const title = resultsTitle ?? (allHeld ? heldTitle(page, year) : (soonTitle ?? radtechTitle ?? page.title));
 const h1 = allHeld ? heldH1(page, year) : page.h1;
 if (title.length > 65) {
   throw new Error(`${pagePath}: title "${title}" is ${title.length} chars (max 65) — set page.titleNextYear in prcProfessionPages.ts.`);
@@ -318,19 +321,15 @@ const faqs = [
       </p>
     )}
     {next && (
-      <p>
-        The <strong>{page.examName}</strong> is given {times} in {year} per{' '}
-        <strong>{meta.rule_version.split(' — ')[0]}</strong>: <Fragment set:html={roundsHtml} />.{' '}
-        <strong>{inProgress ? 'Under way now' : 'Next round'}: {next.dates_display}</strong>
-        {next.application_deadline
-          ? filingNotYetOpen
-            ? ` — filing opens ${fmt(next.application_start)} and closes ${fmt(next.application_deadline)}.`
-            : filingOpen
-              ? ` — filing is open until ${fmt(next.application_deadline)}.`
-              : ` — the filing window closed on ${fmt(next.application_deadline)}.`
-          : '.'}{' '}
-        Target results date: {fmt(next.results_target)}.
-      </p>
+      <>
+        <p><strong>{page.headingName} {year}:</strong> <Fragment set:html={roundsHtml} />.</p>
+        <p>
+          {rounds.length > 1 && <strong>{inProgress ? 'Under way' : 'Next exam'}: {next.dates_display}. </strong>}
+          {rounds.length === 1 && filingOpen && <strong>Filing is open. </strong>}
+          PRC target for {rounds.length > 1 ? 'the next round’s results' : 'results'}: <strong>{fmt(next.results_target)}</strong>.
+          {' '}<a href={res2270Pdf} target="_blank" rel="noopener">PRC schedule</a>
+        </p>
+      </>
     )}
     {prevUpcoming.length > 0 && (
       <p>
@@ -359,7 +358,7 @@ const faqs = [
         <strong>Latest {prevYear} results:</strong> PRC released the {prevLatestReleased.dates_display} results on{' '}
         {prevLatestReleased.results_url ? (
           <a href={prevLatestReleased.results_url} target="_blank" rel="noopener">
-            {fmt(prevLatestReleased.results_released)}
+            {fmt(prevLatestReleased.results_released)} — PRC results
           </a>
         ) : (
           fmt(prevLatestReleased.results_released)

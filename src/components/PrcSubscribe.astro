@@ -24,9 +24,7 @@ const links = feedLinks(slug);
 <p class="prc-subscribe">
   <strong>
     {upcoming ? `Subscribe to the ${name} calendar:` : `Follow the ${nextYear} ${name} calendar:`}
-  </strong> subscribe to this exam's
-  calendar in <a href={links.google} target="_blank" rel="noopener" data-track="subscribe">Google
+  </strong>{' '}<a href={links.google} target="_blank" rel="noopener" data-track="subscribe">Google
   Calendar</a> or <a href={links.webcal} data-track="subscribe">iPhone / Outlook</a>.
-  New dates appear after we verify the official schedule and update the feed; your calendar app
-  controls when it refreshes. The feed contains no estimated {nextYear} exam dates. No AyTool account or email is required.
+  We add verified dates only. Your calendar app controls when changes appear.
 </p>
