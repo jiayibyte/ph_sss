@@ -157,16 +157,15 @@ const navLinks = [
     {
       SITE.ga4Id && (
         <>
-          <script
-            is:inline
-            type="text/partytown"
-            src={`https://www.googletagmanager.com/gtag/js?id=${SITE.ga4Id}`}
-          />
-          <script
-            is:inline
-            type="text/partytown"
-            set:html={`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','${SITE.ga4Id}');`}
-          />
+          {/* Queue the real gtag arguments on the same thread as the calculators.
+              Load the library asynchronously without blocking the first paint. */}
+          <script is:inline define:vars={{ measurementId: SITE.ga4Id }}>
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function () { window.dataLayer.push(arguments); };
+            window.gtag('js', new Date());
+            window.gtag('config', measurementId, { page_location: location.origin + location.pathname });
+          </script>
+          <script is:inline async fetchpriority="low" src={`https://www.googletagmanager.com/gtag/js?id=${SITE.ga4Id}`}></script>
         </>
       )
     }

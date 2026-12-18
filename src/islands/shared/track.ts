@@ -5,13 +5,12 @@
  */
 const fired = new Set<string>();
 
-function gtag(_command: 'event', _event: 'calculator_use', _params: { tool: string }): void {
-  const w = window as Window & { dataLayer?: unknown[] };
-  (w.dataLayer ??= []).push(arguments);
-}
-
 export function trackCalculatorUse(tool: string): void {
   if (typeof window === 'undefined' || fired.has(tool)) return;
+  const { gtag } = window as Window & {
+    gtag?: (command: 'event', event: 'calculator_use', params: { tool: string }) => void;
+  };
+  if (typeof gtag !== 'function') return;
   fired.add(tool);
   gtag('event', 'calculator_use', { tool });
 }
